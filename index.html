@@ -37,7 +37,7 @@
     // 24時間ごとに再ログインを要求する設定（ミリ秒）
     const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
 
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycby-pPy-gDyiDTcOAXlfORLi6I0cdpTIKcHA2q36iaTUgmBFwZxqXcKXQNe51P7zj9Jy/exec";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzIQUnR1IwzW6aqHW44GSacQQXw2hadXYIuMP-cI3_aeVejtGccdqRjxowbt8eQwehq/exec";
     // =========================================================================
     const MASTER = {
       situation: ["攻め", "受け"],
@@ -251,7 +251,7 @@
             await fetch(gasUrl, {
               method: "POST",
               mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "Content-Type": "text/plain" },
               body: JSON.stringify({ action: "delete", index })
             });
             setTimeout(() => fetchLogs(gasUrl), 1200);
