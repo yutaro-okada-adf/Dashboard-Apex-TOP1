@@ -251,7 +251,7 @@
             await fetch(gasUrl, {
               method: "POST",
               mode: "no-cors",
-              headers: { "Content-Type": "Content-Type": "text/plain" },
+              headers: { "Content-Type": "text/plain" },
               body: JSON.stringify({ action: "delete", index })
             });
             setTimeout(() => fetchLogs(gasUrl), 1200);
