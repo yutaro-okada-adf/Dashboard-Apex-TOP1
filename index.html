@@ -227,7 +227,7 @@
             await fetch(gasUrl, {
               method: "POST",
               mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "text/plain" },
               body: JSON.stringify({ action: "add", row: newEntry })
             });
             setTimeout(() => fetchLogs(gasUrl), 1200);
