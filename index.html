@@ -43,19 +43,19 @@
       situation: ["攻め", "受け"],
       result: ["勝ち", "負け", "漁夫負け"],
       cause: [
-        "展開・射線負け",
-        "カバー・フォーカス遅れ",
-        "単体孤立・飛び出し",
-        "スキル・ウルト判断ミス",
-        "ポジション・地形不利",
-        "索敵・情報不足",
-        "引き際・詰め判断ミス",
+        "展開・射線",
+        "カバー・フォーカス",
+        "孤立・飛び出し",
+        "スキル・ウルト",
+        "ポジション",
+        "索敵・情報",
+        "引き際・詰め判断",
         "純粋な撃ち合い"
       ],
       duration: ["30秒以内", "30秒超"],
       terrain: [
         "室内・建物",
-        "遮蔽あり中距離",
+        "通路・閉所",
         "平地・開けた場所",
         "高所・低所"
       ],
@@ -64,8 +64,8 @@
 
     const SAMPLE_LOGS = [
       { match: "12/10 R1", situation: "攻め", result: "勝ち", cause: "スキル・ウルト差", duration: "30秒以内", terrain: "室内・建物", initiative: "味方が先手", memo: "ウルト合わせ成功" },
-      { match: "12/10 R2", situation: "受け", result: "漁夫負け", cause: "展開・射線負け", duration: "30秒超", terrain: "平地・開けた場所", initiative: "五分", memo: "交戦が長引き別部隊に挟まれた" },
-      { match: "12/10 R3", situation: "攻め", result: "負け", cause: "単体孤立", duration: "30秒超", terrain: "遮蔽あり中距離", initiative: "敵が先手", memo: "先頭が単独で詰めてフォーカス被弾" }
+      { match: "12/10 R2", situation: "受け", result: "漁夫負け", cause: "展開・射線", duration: "30秒超", terrain: "平地・開けた場所", initiative: "五分", memo: "交戦が長引き別部隊に挟まれた" },
+      { match: "12/10 R3", situation: "攻め", result: "負け", cause: "単体孤立", duration: "30秒超", terrain: "通路・閉所", initiative: "敵が先手", memo: "先頭が単独で詰めてフォーカス被弾" }
     ];
 
     function App() {
@@ -500,7 +500,7 @@
                 <div className="flex items-baseline gap-0.5">
                   <span className="text-xl font-black tracking-tight text-gray-900">ADD-FORM</span>
                   <span className="text-sm font-extrabold text-gray-900">.esports</span>
-                  <span className="ml-3 text-xs font-bold text-gray-500">ANALYSIS REPORT</span>
+                  <span className="ml-3 text-xs font-bold text-gray-500">APEX Fight-analytics</span>
                 </div>
                 <button
                   onClick={() => setShowReport(false)}
@@ -514,8 +514,8 @@
             <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
               {/* 抽出条件ヘッダー */}
               <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                <div className="text-xs font-bold text-[#F97316] mb-1">EXTRACTED CONDITION REPORT</div>
-                <h2 className="text-lg font-black text-gray-900 mb-3">条件別 戦闘分析サマリー</h2>
+                <div className="text-xs font-bold text-[#F97316] mb-1">条件別分析</div>
+                <h2 className="text-lg font-black text-gray-900 mb-3">REPORT</h2>
                 <div className="flex flex-wrap gap-2">
                   <span className="px-3 py-1.5 rounded-lg bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800">
                     第一条件：{cond1Text}
@@ -534,7 +534,7 @@
                   <div className="text-[11px] font-bold text-gray-500 mt-1">全体の {rShareOfAll}%</div>
                 </div>
                 <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-                  <div className="text-[11px] font-bold text-gray-500">勝率 (Win Rate)</div>
+                  <div className="text-[11px] font-bold text-gray-500">勝率</div>
                   <div className={`text-2xl font-black mt-1 ${Number(rWinRate) >= 60 ? "text-emerald-600" : Number(rWinRate) < 40 ? "text-red-600" : "text-gray-900"}`}>
                     {rWinRate}<span className="text-xs font-bold ml-0.5">%</span>
                   </div>
@@ -545,7 +545,7 @@
                   <div className={`text-2xl font-black mt-1 ${Number(rThirdRate) >= 30 ? "text-red-600" : "text-gray-900"}`}>
                     {rThirdRate}<span className="text-xs font-bold ml-0.5">%</span>
                   </div>
-                  <div className="text-[11px] font-bold text-gray-500 mt-1">短期(30s以内)率：{rShortRate}%</div>
+                  <div className="text-[11px] font-bold text-gray-500 mt-1">[30s以内]%：{rShortRate}%</div>
                 </div>
                 <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
                   <div className="text-[11px] font-bold text-gray-500">先手取得率</div>
@@ -559,7 +559,7 @@
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での主な敗因（Loss Share）
+                    この条件での主な敗因
                   </h3>
                   {causeRanking.length === 0 ? (
                     <p className="text-xs text-gray-500">敗北データはありません。</p>
@@ -611,7 +611,7 @@
               <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                 <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                  該当ファイトの振り返りメモ（VODレビュー用）
+                  該当記録
                 </h3>
                 <div className="divide-y divide-gray-100">
                   {filteredLogs.map((log, i) => (
@@ -893,7 +893,7 @@
                         onClick={() => setShowReport(true)}
                         className="px-3.5 py-1 rounded text-[11px] font-bold bg-[#F97316] hover:bg-orange-600 text-white shadow-sm transition"
                       >
-                        OK（レポート表示）
+                        レポート表示
                       </button>
                     </div>
                   </div>
