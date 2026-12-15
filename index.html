@@ -662,12 +662,12 @@
 
               {/* 右カラム：自動集計ダッシュボード */}
               <div className="lg:col-span-8 space-y-6">
-                {/* 1. 全体戦績 ＆ 攻め・受け別のWin %比較 */}
+                {/* 1. 全体戦績 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      1. 全体戦績 ＆ 攻め・受け別のWin %比較
+                      1. 全体戦績 
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
@@ -706,12 +706,12 @@
                   </div>
                 </div>
 
-                {/* 2. 弱点分析 */}
+                {/* 2. 勝敗の主因 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      2. 内訳：主因
+                      2. 勝敗の主因
                     </h3>
                     <span className="text-[11px] text-gray-500 font-medium"> </span>
                   </div>
@@ -751,19 +751,19 @@
                   </div>
                 </div>
 
-                {/* 3. 地形・距離別のWin % */}
+                {/* 3. 地形・距離別 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      3. 地形・距離別のWin %
+                      3. 地形・距離別
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs sm:text-sm text-left">
                       <thead className="bg-gray-900 text-white text-xs">
                         <tr>
-                          <th className="px-4 py-2.5 font-bold">地形・距離</th>
+                          <th className="px-4 py-2.5 font-bold">Category</th>
                           <th className="px-4 py-2.5 font-bold text-right">Total</th>
                           <th className="px-4 py-2.5 font-bold text-right">Wins</th>
                           <th className="px-4 py-2.5 font-bold text-right">Losses</th>
@@ -793,19 +793,19 @@
                   </div>
                 </div>
 
-                {/* 4. 交戦時間 ＆ 先手有利別のWin % */}
+                {/* 4. 交戦時間 ＆ 先手有利別 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      4. 交戦時間 ＆ 先手有利別のWin %
+                      4. 交戦時間 ＆ 先手有利別 %
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs sm:text-sm text-left">
                       <thead className="bg-gray-900 text-white text-xs">
                         <tr>
-                          <th className="px-4 py-2.5 font-bold">条件カテゴリ</th>
+                          <th className="px-4 py-2.5 font-bold">Category</th>
                           <th className="px-4 py-2.5 font-bold text-right">Total</th>
                           <th className="px-4 py-2.5 font-bold text-right">Wins</th>
                           <th className="px-4 py-2.5 font-bold text-right">Losses</th>
