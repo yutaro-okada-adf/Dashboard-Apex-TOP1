@@ -163,6 +163,7 @@
       const [filter1Val, setFilter1Val] = useState("");
       const [filter2Key, setFilter2Key] = useState("");
       const [filter2Val, setFilter2Val] = useState("");
+      const [showReport, setShowReport] = useState(false); // ★追加：レポート画面表示フラグ
 
 
       // スプレッドシートから最新データ取得
@@ -453,9 +454,188 @@
       // =========================================================================
       // ★ 5. メインダッシュボード画面
       // =========================================================================
-      return (
-        <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
-          {/* トップナビゲーションバー */}
+      // ★追加：OKボタンを押した時の「別ページ風・分析レポート画面」
+      if (showReport) {
+        const keyLabels = {
+          situation: "状況", result: "結果", cause: "勝敗の主因",
+          duration: "交戦時間", terrain: "地形・距離", initiative: "先手"
+        };
+        const cond1Text = filter1Key ? `${keyLabels[filter1Key]}：${filter1Val || "すべて"}` : "指定なし";
+        const cond2Text = filter2Key ? `${keyLabels[filter2Key]}：${filter2Val || "すべて"}` : "指定なし";
+
+        const rTotal = filteredLogs.length;
+        const rWins = filteredLogs.filter(l => l.result === "勝ち").length;
+        const rLosses = filteredLogs.filter(l => l.result === "負け").length;
+        const rThird = filteredLogs.filter(l => l.result === "漁夫負け").length;
+        const rShort = filteredLogs.filter(l => l.duration === "30秒以内").length;
+        const rFirst = filteredLogs.filter(l => l.initiative === "味方が先手").length;
+
+        const rWinRate = rTotal > 0 ? ((rWins / rTotal) * 100).toFixed(1) : "0.0";
+        const rThirdRate = rTotal > 0 ? ((rThird / rTotal) * 100).toFixed(1) : "0.0";
+        const rShortRate = rTotal > 0 ? ((rShort / rTotal) * 100).toFixed(1) : "0.0";
+        const rFirstRate = rTotal > 0 ? ((rFirst / rTotal) * 100).toFixed(1) : "0.0";
+        const rShareOfAll = logs.length > 0 ? ((rTotal / logs.length) * 100).toFixed(1) : "0.0";
+
+        // 敗因ランキング集計
+        const totalDefeats = rLosses + rThird;
+        const causeRanking = MASTER.cause.map(c => {
+          const count = filteredLogs.filter(l => l.cause === c && l.result !== "勝ち").length;
+          const share = totalDefeats > 0 ? ((count / totalDefeats) * 100).toFixed(1) : "0.0";
+          return { name: c, count, share: Number(share) };
+        }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
+
+        // 地形別勝率集計
+        const terrainStats = MASTER.terrain.map(t => {
+          const tLogs = filteredLogs.filter(l => l.terrain === t);
+          const tWins = tLogs.filter(l => l.result === "勝ち").length;
+          const tRate = tLogs.length > 0 ? ((tWins / tLogs.length) * 100).toFixed(1) : "0.0";
+          return { name: t, total: tLogs.length, wins: tWins, rate: Number(tRate) };
+        }).filter(t => t.total > 0).sort((a, b) => b.rate - a.rate);
+
+        return (
+          <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
+            <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
+              <div className="h-1 w-full bg-[#F97316]"></div>
+              <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+                <div className="flex items-baseline gap-0.5">
+                  <span className="text-xl font-black tracking-tight text-gray-900">ADD-FORM</span>
+                  <span className="text-sm font-extrabold text-gray-900">.esports</span>
+                  <span className="ml-3 text-xs font-bold text-gray-500">ANALYSIS REPORT</span>
+                </div>
+                <button
+                  onClick={() => setShowReport(false)}
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-gray-900 hover:bg-gray-800 text-white transition"
+                >
+                  ← ダッシュボードに戻る
+                </button>
+              </div>
+            </header>
+
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+              {/* 抽出条件ヘッダー */}
+              <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                <div className="text-xs font-bold text-[#F97316] mb-1">EXTRACTED CONDITION REPORT</div>
+                <h2 className="text-lg font-black text-gray-900 mb-3">条件別 戦闘分析サマリー</h2>
+                <div className="flex flex-wrap gap-2">
+                  <span className="px-3 py-1.5 rounded-lg bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800">
+                    第一条件：{cond1Text}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-lg bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800">
+                    第二条件：{cond2Text}
+                  </span>
+                </div>
+              </div>
+
+              {/* 4つの重要数字カード */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                  <div className="text-[11px] font-bold text-gray-500">該当ファイト数</div>
+                  <div className="text-2xl font-black text-gray-900 mt-1">{rTotal}<span className="text-xs font-bold text-gray-500 ml-1">件</span></div>
+                  <div className="text-[11px] font-bold text-gray-500 mt-1">全体の {rShareOfAll}%</div>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                  <div className="text-[11px] font-bold text-gray-500">勝率 (Win Rate)</div>
+                  <div className={`text-2xl font-black mt-1 ${Number(rWinRate) >= 60 ? "text-emerald-600" : Number(rWinRate) < 40 ? "text-red-600" : "text-gray-900"}`}>
+                    {rWinRate}<span className="text-xs font-bold ml-0.5">%</span>
+                  </div>
+                  <div className="text-[11px] font-bold text-gray-500 mt-1">{rWins}勝 / {rLosses}敗 / 漁夫{rThird}</div>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                  <div className="text-[11px] font-bold text-gray-500">漁夫負け率</div>
+                  <div className={`text-2xl font-black mt-1 ${Number(rThirdRate) >= 30 ? "text-red-600" : "text-gray-900"}`}>
+                    {rThirdRate}<span className="text-xs font-bold ml-0.5">%</span>
+                  </div>
+                  <div className="text-[11px] font-bold text-gray-500 mt-1">短期(30s以内)率：{rShortRate}%</div>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                  <div className="text-[11px] font-bold text-gray-500">先手取得率</div>
+                  <div className="text-2xl font-black text-gray-900 mt-1">{rFirstRate}<span className="text-xs font-bold ml-0.5">%</span></div>
+                  <div className="text-[11px] font-bold text-gray-500 mt-1">味方先手：{rFirst} / {rTotal}件</div>
+                </div>
+              </div>
+
+              {/* 2カラム：敗因ランキング ＆ 地形別勝率 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                    この条件での主な敗因（Loss Share）
+                  </h3>
+                  {causeRanking.length === 0 ? (
+                    <p className="text-xs text-gray-500">敗北データはありません。</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {causeRanking.map((item, idx) => (
+                        <div key={item.name} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span>{idx + 1}. {item.name}</span>
+                            <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
+                              {item.count}件 ({item.share}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div className={`h-full ${item.share >= 30 ? "bg-red-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                    この条件での地形別 勝率
+                  </h3>
+                  {terrainStats.length === 0 ? (
+                    <p className="text-xs text-gray-500">データがありません。</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {terrainStats.map((t) => (
+                        <div key={t.name} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F2F2F2]">
+                          <div>
+                            <div className="text-xs font-black text-gray-900">{t.name}</div>
+                            <div className="text-[11px] text-gray-500">{t.wins}勝 / {t.total}戦</div>
+                          </div>
+                          <div className={`text-base font-black ${t.rate >= 60 ? "text-emerald-600" : t.rate < 40 ? "text-red-600" : "text-gray-900"}`}>
+                            {t.rate}%
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 該当試合の振り返りメモ一覧 */}
+              <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                  該当ファイトの振り返りメモ（VODレビュー用）
+                </h3>
+                <div className="divide-y divide-gray-100">
+                  {filteredLogs.map((log, i) => (
+                    <div key={i} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-gray-500">{log.match}</span>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+log.result === "勝ち" ? "bg-emerald-100 text-emerald-800" :
+log.result === "漁夫負け" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
+}`}>{log.result}
+{log.terrain} / {log.cause}
+
+{log.memo || "（メモなし）"}
+
+))}
+
+
+
+
+);
+}
+return (
+
+{/* トップナビゲーションバー */}
           <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
             <div className="h-1 w-full bg-[#F97316]"></div>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -687,13 +867,13 @@
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className="text-xs font-black text-gray-900 flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      FILTER（条件絞り込み分析）
+                      FILTER
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-gray-600">
                         該当件数: <span className="text-[#F97316] font-black">{filteredLogs.length}</span> / {logs.length} 件
                       </span>
-                      {(filter1Key || filter2Key) && (
+                       {(filter1Key || filter2Key) && (
                         <button
                           onClick={() => { setFilter1Key(""); setFilter1Val(""); setFilter2Key(""); setFilter2Val(""); }}
                           className="px-2.5 py-1 rounded text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
@@ -701,8 +881,15 @@
                           リセット
                         </button>
                       )}
+                      <button
+                        onClick={() => setShowReport(true)}
+                        className="px-3.5 py-1 rounded text-[11px] font-bold bg-[#F97316] hover:bg-orange-600 text-white shadow-sm transition"
+                      >
+                        OK（レポート表示）
+                      </button>
                     </div>
                   </div>
+
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* 第一条件 */}
