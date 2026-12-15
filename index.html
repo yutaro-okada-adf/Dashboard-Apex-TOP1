@@ -619,20 +619,27 @@
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-gray-500">{log.match}</span>
                         <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-log.result === "勝ち" ? "bg-emerald-100 text-emerald-800" :
-log.result === "漁夫負け" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
-}`}>{log.result}
-{log.terrain} / {log.cause}
+                          log.result === "勝ち" ? "bg-emerald-100 text-emerald-800" :
+                          log.result === "漁夫負け" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
+                        }`}>
+                          {log.result}
+                        </span>
+                        <span className="font-bold text-gray-800">
+                          {log.terrain} / {log.cause}
+                        </span>
+                      </div>
+                      <span className="text-gray-600">
+                        {log.memo || "（メモなし）"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </main>
+          </div>
+        );
+      }
 
-{log.memo || "（メモなし）"}
-
-))}
-
-
-
-
-);
-}
 return (
 
 {/* トップナビゲーションバー */}
