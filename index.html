@@ -485,7 +485,7 @@
                 </p>
               </div>
               <div className="text-xs font-bold text-gray-500">
-                総記録ファイト数：<span className="text-gray-900 text-sm font-black">{stats.overall.total}</span> 件
+                Total Fights：<span className="text-gray-900 text-sm font-black">{stats.overall.total}</span> p
               </div>
             </div>
 
@@ -496,7 +496,7 @@
                   <div className="bg-gray-900 px-5 py-3.5 flex items-center justify-between">
                     <h2 className="text-sm font-bold text-white flex items-center gap-2">
                       <span className="text-[#F97316] font-black">＋</span>
-                      新規ファイト記録
+                      New Fight Log
                     </h2>
                     <span className="text-[11px] text-gray-400"></span>
                   </div>
@@ -654,7 +654,7 @@
                       type="submit"
                       className="w-full py-3 rounded-lg bg-[#F97316] hover:bg-orange-600 text-white font-black text-sm tracking-wide shadow-sm transition flex items-center justify-center gap-1.5"
                     >
-                      <span>＋ 結果を送信する。</span>
+                      <span>＋ ADD</span>
                     </button>
                   </form>
                 </div>
@@ -662,24 +662,24 @@
 
               {/* 右カラム：自動集計ダッシュボード */}
               <div className="lg:col-span-8 space-y-6">
-                {/* 1. 全体戦績 ＆ 攻め・受け別の勝率比較 */}
+                {/* 1. 全体戦績 ＆ 攻め・受け別のWin %比較 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      1. 全体戦績 ＆ 攻め・受け別の勝率比較
+                      1. 全体戦績 ＆ 攻め・受け別のWin %比較
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs sm:text-sm text-left">
                       <thead className="bg-gray-900 text-white text-xs">
                         <tr>
-                          <th className="px-4 py-2.5 font-bold">区分</th>
-                          <th className="px-4 py-2.5 font-bold text-right">総ファイト数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝利数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">敗北数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝率</th>
-                          <th className="px-4 py-2.5 font-bold text-right">漁夫負け数</th>
+                          <th className="px-4 py-2.5 font-bold">Category</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Wins</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Losses</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
+                          <th className="px-4 py-2.5 font-bold text-right">3rd Party</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -719,12 +719,12 @@
                     <table className="w-full text-xs sm:text-sm text-left">
                       <thead className="bg-gray-900 text-white text-xs">
                         <tr>
-                          <th className="px-4 py-2.5 font-bold">勝敗の主因</th>
-                          <th className="px-4 py-2.5 font-bold text-right">発生数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝利数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">敗北＋漁夫負け</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝率</th>
-                          <th className="px-4 py-2.5 font-bold text-right">敗因占拠率</th>
+                          <th className="px-4 py-2.5 font-bold">Category</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Wins</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Losses</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Loss %</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -751,12 +751,12 @@
                   </div>
                 </div>
 
-                {/* 3. 地形・距離別の勝率 */}
+                {/* 3. 地形・距離別のWin % */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      3. 地形・距離別の勝率
+                      3. 地形・距離別のWin %
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
@@ -764,11 +764,11 @@
                       <thead className="bg-gray-900 text-white text-xs">
                         <tr>
                           <th className="px-4 py-2.5 font-bold">地形・距離</th>
-                          <th className="px-4 py-2.5 font-bold text-right">発生数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝利数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">敗北＋漁夫負け</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝率</th>
-                          <th className="px-4 py-2.5 font-bold text-right">漁夫負け率</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Wins</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Losses</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
+                          <th className="px-4 py-2.5 font-bold text-right">3rd Party %</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -793,12 +793,12 @@
                   </div>
                 </div>
 
-                {/* 4. 交戦時間 ＆ 先手有利別の勝率 */}
+                {/* 4. 交戦時間 ＆ 先手有利別のWin % */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      4. 交戦時間 ＆ 先手有利別の勝率
+                      4. 交戦時間 ＆ 先手有利別のWin %
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
@@ -806,11 +806,11 @@
                       <thead className="bg-gray-900 text-white text-xs">
                         <tr>
                           <th className="px-4 py-2.5 font-bold">条件カテゴリ</th>
-                          <th className="px-4 py-2.5 font-bold text-right">発生数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝利数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">敗北数</th>
-                          <th className="px-4 py-2.5 font-bold text-right">勝率</th>
-                          <th className="px-4 py-2.5 font-bold text-right">漁夫負け数</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Wins</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Losses</th>
+                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
+                          <th className="px-4 py-2.5 font-bold text-right">3rd Party</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -840,9 +840,9 @@
               <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                 <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-gray-900"></span>
-                  記録ログ一覧（最新順）
+                  Recent Fight Logs
                 </h3>
-                <span className="text-xs text-gray-500">全 {logs.length} 件</span>
+                <span className="text-xs text-gray-500">Ttl {logs.length} p</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
