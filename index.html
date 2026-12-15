@@ -155,8 +155,15 @@
       const [cause, setCause] = useState(MASTER.cause[0]);
       const [duration, setDuration] = useState("30秒以内");
       const [terrain, setTerrain] = useState(MASTER.terrain[0]);
-      const [initiative, setInitiative] = useState("味方が先手");
+            const [initiative, setInitiative] = useState("味方が先手");
       const [memo, setMemo] = useState("");
+
+      // 絞り込みフィルター（第一条件・第二条件）
+      const [filter1Key, setFilter1Key] = useState("");
+      const [filter1Val, setFilter1Val] = useState("");
+      const [filter2Key, setFilter2Key] = useState("");
+      const [filter2Val, setFilter2Val] = useState("");
+
 
       // スプレッドシートから最新データ取得
       const fetchLogs = async (targetUrl = gasUrl) => {
@@ -281,7 +288,19 @@
       // =========================================================================
       // ★ 3. 自動集計ロジック（Result Bord と完全一致）
       // =========================================================================
+            // ★追加：第一条件・第二条件でデータを絞り込む
+      const filteredLogs = useMemo(() => {
+        return logs.filter((item) => {
+          if (filter1Key && filter1Val && item[filter1Key] !== filter1Val) return false;
+          if (filter2Key && filter2Val && item[filter2Key] !== filter2Val) return false;
+          return true;
+        });
+      }, [logs, filter1Key, filter1Val, filter2Key, filter2Val]);
+
+      // 自動計算エンジン（絞り込み後の filteredLogs を集計）
       const stats = useMemo(() => {
+        const total = filteredLogs.length;
+
         const calcRate = (num, den) => (den === 0 ? 0 : (num / den) * 100);
 
         const summarizeGroup = (subset) => {
@@ -340,7 +359,7 @@
         });
 
         return { overall, offense, defense, causes, terrains, conditions };
-      }, [logs]);
+      }, [filteredLogs]);
 
       const getWinRateBadge = (rate, total) => {
         if (total === 0) return "text-gray-400";
@@ -661,7 +680,95 @@
               </div>
 
               {/* 右カラム：自動集計ダッシュボード */}
+                            {/* 右カラム：集計ダッシュボード */}
               <div className="lg:col-span-8 space-y-6">
+                {/* ★追加：第一条件・第二条件フィルターパネル */}
+                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="text-xs font-black text-gray-900 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                      FILTER（条件絞り込み分析）
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-bold text-gray-600">
+                        該当件数: <span className="text-[#F97316] font-black">{filteredLogs.length}</span> / {logs.length} 件
+                      </span>
+                      {(filter1Key || filter2Key) && (
+                        <button
+                          onClick={() => { setFilter1Key(""); setFilter1Val(""); setFilter2Key(""); setFilter2Val(""); }}
+                          className="px-2.5 py-1 rounded text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
+                        >
+                          リセット
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {/* 第一条件 */}
+                    <div className="p-2.5 rounded-lg bg-[#F2F2F2] border border-gray-200 space-y-2">
+                      <div className="text-[11px] font-bold text-gray-600">第一条件</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={filter1Key}
+                          onChange={(e) => { setFilter1Key(e.target.value); setFilter1Val(""); }}
+                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800"
+                        >
+                          <option value="">項目を選択...</option>
+                          <option value="situation">状況（攻/受）</option>
+                          <option value="result">結果</option>
+                          <option value="cause">勝敗の主因</option>
+                          <option value="duration">交戦時間</option>
+                          <option value="terrain">地形・距離</option>
+                          <option value="initiative">先手</option>
+                        </select>
+                        <select
+                          value={filter1Val}
+                          onChange={(e) => setFilter1Val(e.target.value)}
+                          disabled={!filter1Key}
+                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800 disabled:opacity-50"
+                        >
+                          <option value="">すべて</option>
+                          {filter1Key && MASTER[filter1Key].map((opt) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* 第二条件 */}
+                    <div className="p-2.5 rounded-lg bg-[#F2F2F2] border border-gray-200 space-y-2">
+                      <div className="text-[11px] font-bold text-gray-600">第二条件</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={filter2Key}
+                          onChange={(e) => { setFilter2Key(e.target.value); setFilter2Val(""); }}
+                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800"
+                        >
+                          <option value="">項目を選択...</option>
+                          <option value="situation">状況（攻/受）</option>
+                          <option value="result">結果</option>
+                          <option value="cause">勝敗の主因</option>
+                          <option value="duration">交戦時間</option>
+                          <option value="terrain">地形・距離</option>
+                          <option value="initiative">先手</option>
+                        </select>
+                        <select
+                          value={filter2Val}
+                          onChange={(e) => setFilter2Val(e.target.value)}
+                          disabled={!filter2Key}
+                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800 disabled:opacity-50"
+                        >
+                          <option value="">すべて</option>
+                          {filter2Key && MASTER[filter2Key].map((opt) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 {/* 1. 全体戦績 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
