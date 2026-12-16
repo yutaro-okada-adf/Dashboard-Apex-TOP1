@@ -163,7 +163,9 @@
       const [filter1Val, setFilter1Val] = useState("");
       const [filter2Key, setFilter2Key] = useState("");
       const [filter2Val, setFilter2Val] = useState("");
-      const [showReport, setShowReport] = useState(false); // ★追加：レポート画面表示フラグ
+      const [showReport, setShowReport] = useState(false);
+      const [logPage, setLogPage] = useState(1);
+      const [logPerPage, setLogPerPage] = useState(10); // ★追加：レポート画面表示フラグ
 
 
       // スプレッドシートから最新データ取得
@@ -476,6 +478,13 @@
         const rFirstRate = rTotal > 0 ? ((rFirst / rTotal) * 100).toFixed(1) : "0.0";
         const rShareOfAll = logs.length > 0 ? ((rTotal / logs.length) * 100).toFixed(1) : "0.0";
 
+        // 勝利の主因ランキング集計
+        const winCauseRanking = MASTER.cause.map(c => {
+          const count = filteredLogs.filter(l => l.cause === c && l.result === "勝ち").length;
+          const share = rWins > 0 ? ((count / rWins) * 100).toFixed(1) : "0.0";
+          return { name: c, count, share: Number(share) };
+        }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
+
         // 敗因ランキング集計
         const totalDefeats = rLosses + rThird;
         const causeRanking = MASTER.cause.map(c => {
@@ -484,12 +493,19 @@
           return { name: c, count, share: Number(share) };
         }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
 
-        // 地形別勝率集計
-        const terrainStats = MASTER.terrain.map(t => {
+        // 地形別勝率・負け率集計
+        const terrainWinStats = MASTER.terrain.map(t => {
           const tLogs = filteredLogs.filter(l => l.terrain === t);
           const tWins = tLogs.filter(l => l.result === "勝ち").length;
           const tRate = tLogs.length > 0 ? ((tWins / tLogs.length) * 100).toFixed(1) : "0.0";
           return { name: t, total: tLogs.length, wins: tWins, rate: Number(tRate) };
+        }).filter(t => t.total > 0).sort((a, b) => b.rate - a.rate);
+
+        const terrainLossStats = MASTER.terrain.map(t => {
+          const tLogs = filteredLogs.filter(l => l.terrain === t);
+          const tDefeats = tLogs.filter(l => l.result !== "勝ち").length;
+          const tLossRate = tLogs.length > 0 ? ((tDefeats / tLogs.length) * 100).toFixed(1) : "0.0";
+          return { name: t, total: tLogs.length, defeats: tDefeats, rate: Number(tLossRate) };
         }).filter(t => t.total > 0).sort((a, b) => b.rate - a.rate);
 
         return (
@@ -554,56 +570,116 @@
                 </div>
               </div>
 
-              {/* 2カラム：敗因ランキング ＆ 地形別勝率 */}
+              {/* 2列×2段構成：左列（勝利の主因・地形別勝率）／ 右列（主な敗因・地形別負け率） */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での主な敗因
-                  </h3>
-                  {causeRanking.length === 0 ? (
-                    <p className="text-xs text-gray-500">敗北データはありません。</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {causeRanking.map((item, idx) => (
-                        <div key={item.name} className="space-y-1">
-                          <div className="flex justify-between text-xs font-bold">
-                            <span>{idx + 1}. {item.name}</span>
-                            <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
-                              {item.count}件 ({item.share}%)
-                            </span>
+                {/* 左列 */}
+                <div className="space-y-6">
+                  {/* 左上：勝利の主因 */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      この条件での勝利の主因（Win Share）
+                    </h3>
+                    {winCauseRanking.length === 0 ? (
+                      <p className="text-xs text-gray-500">勝利データはありません。</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {winCauseRanking.map((item, idx) => (
+                          <div key={item.name} className="space-y-1">
+                            <div className="flex justify-between text-xs font-bold">
+                              <span>{idx + 1}. {item.name}</span>
+                              <span className={item.share >= 30 ? "text-emerald-600 font-black" : "text-gray-700"}>
+                                {item.count}件 ({item.share}%)
+                              </span>
+                            </div>
+                            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                              <div className={`h-full ${item.share >= 30 ? "bg-emerald-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
+                            </div>
                           </div>
-                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div className={`h-full ${item.share >= 30 ? "bg-red-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 左下：地形別 勝率 */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      この条件での地形別 勝率
+                    </h3>
+                    {terrainWinStats.length === 0 ? (
+                      <p className="text-xs text-gray-500">データがありません。</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {terrainWinStats.map((t) => (
+                          <div key={t.name} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F2F2F2]">
+                            <div>
+                              <div className="text-xs font-black text-gray-900">{t.name}</div>
+                              <div className="text-[11px] text-gray-500">{t.wins}勝 / {t.total}戦</div>
+                            </div>
+                            <div className={`text-base font-black ${t.rate >= 60 ? "text-emerald-600" : t.rate < 40 ? "text-red-600" : "text-gray-900"}`}>
+                              {t.rate}%
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での地形別 勝率
-                  </h3>
-                  {terrainStats.length === 0 ? (
-                    <p className="text-xs text-gray-500">データがありません。</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {terrainStats.map((t) => (
-                        <div key={t.name} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F2F2F2]">
-                          <div>
-                            <div className="text-xs font-black text-gray-900">{t.name}</div>
-                            <div className="text-[11px] text-gray-500">{t.wins}勝 / {t.total}戦</div>
+                {/* 右列 */}
+                <div className="space-y-6">
+                  {/* 右上：主な敗因 */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                      この条件での主な敗因（Loss Share）
+                    </h3>
+                    {causeRanking.length === 0 ? (
+                      <p className="text-xs text-gray-500">敗北データはありません。</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {causeRanking.map((item, idx) => (
+                          <div key={item.name} className="space-y-1">
+                            <div className="flex justify-between text-xs font-bold">
+                              <span>{idx + 1}. {item.name}</span>
+                              <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
+                                {item.count}件 ({item.share}%)
+                              </span>
+                            </div>
+                            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                              <div className={`h-full ${item.share >= 30 ? "bg-red-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
+                            </div>
                           </div>
-                          <div className={`text-base font-black ${t.rate >= 60 ? "text-emerald-600" : t.rate < 40 ? "text-red-600" : "text-gray-900"}`}>
-                            {t.rate}%
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 右下：地形別 負け率 */}
+                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                      この条件での地形別 負け率（敗北＋漁夫）
+                    </h3>
+                    {terrainLossStats.length === 0 ? (
+                      <p className="text-xs text-gray-500">データがありません。</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {terrainLossStats.map((t) => (
+                          <div key={t.name} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F2F2F2]">
+                            <div>
+                              <div className="text-xs font-black text-gray-900">{t.name}</div>
+                              <div className="text-[11px] text-gray-500">{t.defeats}敗 / {t.total}戦</div>
+                            </div>
+                            <div className={`text-base font-black ${t.rate >= 60 ? "text-red-600" : t.rate < 40 ? "text-emerald-600" : "text-gray-900"}`}>
+                              {t.rate}%
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1137,70 +1213,115 @@
               </div>
             </div>
 
-            {/* 下部：記録ログ一覧 */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
-                <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-gray-900"></span>
-                  Recent Fight Logs
-                </h3>
-                <span className="text-xs text-gray-500">Ttl {logs.length} p</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-gray-100 text-gray-700 border-b border-gray-200">
-                    <tr>
-                      <th className="px-4 py-2.5 font-bold">日付・試合</th>
-                      <th className="px-4 py-2.5 font-bold">状況</th>
-                      <th className="px-4 py-2.5 font-bold">結果</th>
-                      <th className="px-4 py-2.5 font-bold">主因</th>
-                      <th className="px-4 py-2.5 font-bold">時間</th>
-                      <th className="px-4 py-2.5 font-bold">地形・距離</th>
-                      <th className="px-4 py-2.5 font-bold">先手</th>
-                      <th className="px-4 py-2.5 font-bold">メモ</th>
-                      <th className="px-4 py-2.5 font-bold text-center">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    {[...logs].map((log, originalIdx) => ({ log, originalIdx })).reverse().map(({ log, originalIdx }) => {
-                      let badgeColor = "bg-gray-100 text-gray-800";
-                      if (log.result === "勝ち") badgeColor = "bg-emerald-100 text-emerald-800";
-                      if (log.result === "負け") badgeColor = "bg-red-100 text-red-800";
-                      if (log.result === "漁夫負け") badgeColor = "bg-amber-100 text-amber-800";
+              {/* 記録ログ一覧（表示件数・ページ送り対応） */}
+              {(() => {
+                const totalPages = Math.max(1, Math.ceil(logs.length / logPerPage));
+                const safePage = Math.min(logPage, totalPages);
+                const startIndex = (safePage - 1) * logPerPage;
+                const paginatedLogs = logs.slice(startIndex, startIndex + logPerPage);
 
-                      return (
-                        <tr key={originalIdx} className="hover:bg-gray-50">
-                          <td className="px-4 py-2.5 font-bold text-gray-900 whitespace-nowrap">{log.match}</td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">{log.situation}</td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">
-                            <span className={"px-2 py-0.5 rounded font-bold " + badgeColor}>
-                              {log.result}
-                            </span>
-                          </td>
-                          <td className="px-4 py-2.5 font-bold text-gray-800 whitespace-nowrap">{log.cause}</td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">{log.duration}</td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">{log.terrain}</td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">{log.initiative}</td>
-                          <td className="px-4 py-2.5 text-gray-600 max-w-xs truncate">{log.memo}</td>
-                          <td className="px-4 py-2.5 text-center">
-                            <button
-                              onClick={() => handleDeleteLog(originalIdx)}
-                              className="text-gray-400 hover:text-red-600 font-bold px-2 py-1 rounded transition"
-                            >
-                              削除
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </main>
-        </div>
-      );
-    }
+                return (
+                  <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div className="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-sm font-black text-gray-900 flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                        Recent Fight Logs（最新順）
+                      </h2>
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600">
+                          <span>表示件数:</span>
+                          <select
+                            value={logPerPage}
+                            onChange={(e) => { setLogPerPage(Number(e.target.value)); setLogPage(1); }}
+                            className="px-2 py-1 rounded bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800"
+                          >
+                            <option value={10}>10件</option>
+                            <option value={20}>20件</option>
+                            <option value={50}>50件</option>
+                            <option value={9999}>全件</option>
+                          </select>
+                        </div>
+                        <span className="text-xs font-bold text-gray-500">
+                          {logs.length === 0 ? "0件" : `${startIndex + 1}〜${Math.min(startIndex + logPerPage, logs.length)}件 / 全${logs.length}件`}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-gray-900 text-white text-[11px] uppercase tracking-wider">
+                            <th className="py-2.5 px-4 font-bold">日付・試合</th>
+                            <th className="py-2.5 px-4 font-bold">状況</th>
+                            <th className="py-2.5 px-4 font-bold">結果</th>
+                            <th className="py-2.5 px-4 font-bold">勝敗の主因</th>
+                            <th className="py-2.5 px-4 font-bold">時間</th>
+                            <th className="py-2.5 px-4 font-bold">地形・距離</th>
+                            <th className="py-2.5 px-4 font-bold">先手</th>
+                            <th className="py-2.5 px-4 font-bold">メモ</th>
+                            <th className="py-2.5 px-4 font-bold text-right">操作</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 text-xs">
+                          {paginatedLogs.map((log, idx) => {
+                            const realIndex = startIndex + idx;
+                            return (
+                              <tr key={realIndex} className="hover:bg-gray-50 transition">
+                                <td className="py-2.5 px-4 font-bold text-gray-800 whitespace-nowrap">{log.match}</td>
+                                <td className="py-2.5 px-4 font-bold text-gray-700 whitespace-nowrap">{log.situation}</td>
+                                <td className="py-2.5 px-4 whitespace-nowrap">
+                                  <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
+                                    log.result === "勝ち" ? "bg-emerald-100 text-emerald-800" :
+                                    log.result === "漁夫負け" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
+                                  }`}>
+                                    {log.result}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-4 font-bold text-gray-800 whitespace-nowrap">{log.cause}</td>
+                                <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">{log.duration}</td>
+                                <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">{log.terrain}</td>
+                                <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">{log.initiative}</td>
+                                <td className="py-2.5 px-4 text-gray-600 max-w-xs truncate">{log.memo || "-"}</td>
+                                <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                                  <button
+                                    onClick={() => handleDeleteLog(realIndex)}
+                                    className="text-gray-400 hover:text-red-600 font-bold text-[11px] transition"
+                                  >
+                                    削除
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* ページネーション操作バー */}
+                    {totalPages > 1 && (
+                      <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+                        <button
+                          onClick={() => setLogPage(p => Math.max(1, p - 1))}
+                          disabled={safePage === 1}
+                          className="px-3 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40 transition"
+                        >
+                          ← 前へ
+                        </button>
+                        <span className="text-xs font-bold text-gray-600">
+                          {safePage} / {totalPages} ページ
+                        </span>
+                        <button
+                          onClick={() => setLogPage(p => Math.min(totalPages, p + 1))}
+                          disabled={safePage === totalPages}
+                          className="px-3 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40 transition"
+                        >
+                          次へ →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
     const root = ReactDOM.createRoot(document.getElementById("root"));
     root.render(<App />);
