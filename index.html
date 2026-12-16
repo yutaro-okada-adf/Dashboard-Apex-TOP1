@@ -28,12 +28,6 @@
 
 
     // =========================================================================
-    const TEAM_USERS = [
-      { id: "okada", pass: "pass", name: "OKADA" },
-      { id: "player1", pass: "apex1111", name: "選手A" },
-      { id: "analyst", pass: "data9999", name: "アナリスト" }
-    ];
-　
     // 24時間ごとに再ログインを要求する設定（ミリ秒）
     const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
 
@@ -89,8 +83,8 @@
       const [idInput, setIdInput] = useState("");
       const [passInput, setPassInput] = useState("");
       const [authError, setAuthError] = useState(false);
+      const [authLoading, setAuthLoading] = useState(false);
 
-      // 画面を開きっぱなしでも24時間経過したら自動ロック
       useEffect(() => {
         if (!currentUser) return;
         const timer = setInterval(() => {
@@ -112,18 +106,43 @@
         return () => clearInterval(timer);
       }, [currentUser]);
 
-      const handleLogin = (e) => {
+      const handleLogin = async (e) => {
         e.preventDefault();
-        const matched = TEAM_USERS.find(
-          (u) => u.id === idInput.trim() && u.pass === passInput
-        );
-        if (matched) {
-          const session = { id: matched.id, name: matched.name, loginTime: Date.now() };
-          localStorage.setItem("addform_apex_user_v3", JSON.stringify(session));
-          setCurrentUser(session);
-          setAuthError(false);
-        } else {
+        if (!AUTH_GAS_URL) {
+          alert("認証用のスプレッドシートURLが設定されていません。");
+          return;
+        }
+        setAuthLoading(true);
+        setAuthError(false);
+
+        try {
+          const res = await fetch(AUTH_GAS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({
+              action: "login",
+              id: idInput.trim(),
+              pass: passInput
+            })
+          });
+          const data = await res.json();
+
+          if (data.status === "ok" && data.user) {
+            const session = {
+              id: data.user.id,
+              name: data.user.name,
+              loginTime: Date.now()
+            };
+            localStorage.setItem("addform_apex_user_v3", JSON.stringify(session));
+            setCurrentUser(session);
+            setAuthError(false);
+          } else {
+            setAuthError(true);
+          }
+        } catch (err) {
           setAuthError(true);
+        } finally {
+          setAuthLoading(false);
         }
       };
 
@@ -437,10 +456,12 @@
                   )}
 
                   <button
+                  <button
                     type="submit"
-                    className="w-full py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm tracking-wide transition flex items-center justify-center gap-2 shadow-sm"
+                    disabled={authLoading}
+                    className="w-full py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white font-bold text-sm tracking-wide transition flex items-center justify-center gap-2 shadow-sm"
                   >
-                    <span>ログイン</span>
+                    <span>{authLoading ? "認証確認中..." : "ログイン"}</span>
                     <span className="text-[#F97316] font-black">＋</span>
                   </button>
                 </form>
