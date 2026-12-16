@@ -571,7 +571,7 @@
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    この条件での勝利の主因（Win Share）
+                    この条件での勝因（Win）
                   </h3>
                   {winCauseRanking.length === 0 ? (
                     <p className="text-xs text-gray-500">勝利データはありません。</p>
@@ -582,7 +582,7 @@
                           <div className="flex justify-between text-xs font-bold">
                             <span>{idx + 1}. {item.name}</span>
                             <span className={item.share >= 30 ? "text-emerald-600 font-black" : "text-gray-700"}>
-                              {item.count}件 ({item.share}%)
+                              {item.share}% ({item.count}件)
                             </span>
                           </div>
                           <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -598,7 +598,7 @@
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での主な敗因（Loss Share）
+                    この条件での敗因（Lose）
                   </h3>
                   {causeRanking.length === 0 ? (
                     <p className="text-xs text-gray-500">敗北データはありません。</p>
@@ -609,7 +609,7 @@
                           <div className="flex justify-between text-xs font-bold">
                             <span>{idx + 1}. {item.name}</span>
                             <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
-                              {item.count}件 ({item.share}%)
+                              {item.share}% ({item.count}件)
                             </span>
                           </div>
                           <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -627,16 +627,16 @@
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での地形別 勝敗バランス（勝率 vs 負け率）
+                    この条件での地形別 勝vs敗
                   </h3>
                   <div className="flex items-center gap-4 text-[11px] font-bold">
                     <span className="flex items-center gap-1.5 text-emerald-700">
                       <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>
-                      勝率 (Win)
+                      Win
                     </span>
                     <span className="flex items-center gap-1.5 text-red-700">
                       <span className="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span>
-                      負け率 (Loss + 漁夫)
+                      Lose (+漁夫)
                     </span>
                   </div>
                 </div>
