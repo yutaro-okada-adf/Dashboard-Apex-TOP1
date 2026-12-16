@@ -28,14 +28,11 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-
-    // =========================================================================
-    // 24時間ごとに再ログインを要求する設定（ミリ秒）
+    // ログイン Set
     const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
 
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzIQUnR1IwzW6aqHW44GSacQQXw2hadXYIuMP-cI3_aeVejtGccdqRjxowbt8eQwehq/exec";
           const AUTH_GAS_URL = "https://script.google.com/macros/s/AKfycbw5wpHD8Jy9GTc02QqSjH5mlOh5hcc4P21DAM_-ouWDPGsTs3fVp1ca0vmRnEASugtuLQ/exec";
-    // =========================================================================
     const MASTER = {
       situation: ["攻め", "受け"],
       result: ["勝ち", "負け", "漁夫負け"],
@@ -155,7 +152,7 @@
         setPassInput("");
       };
 
-      // --- スプレッドシート連携＆ログ状態 ---
+      // シート連携
       const [gasUrl, setGasUrl] = useState(() => {
         return DEFAULT_GAS_URL || localStorage.getItem("addform_gas_url") || "";
       });
@@ -170,7 +167,7 @@
       const [syncStatus, setSyncStatus] = useState("idle");
       const [statusMsg, setStatusMsg] = useState("");
 
-      // 入力フォーム状態
+      // 入力フォーム
       const [match, setMatch] = useState("");
       const [situation, setSituation] = useState("攻め");
       const [result, setResult] = useState("勝ち");
@@ -180,17 +177,17 @@
             const [initiative, setInitiative] = useState("味方が先手");
       const [memo, setMemo] = useState("");
 
-      // 絞り込みフィルター（第一条件・第二条件）
+      // フィルター
       const [filter1Key, setFilter1Key] = useState("");
       const [filter1Val, setFilter1Val] = useState("");
       const [filter2Key, setFilter2Key] = useState("");
       const [filter2Val, setFilter2Val] = useState("");
       const [showReport, setShowReport] = useState(false);
       const [logPage, setLogPage] = useState(1);
-      const [logPerPage, setLogPerPage] = useState(10); // ★追加：レポート画面表示フラグ
+      const [logPerPage, setLogPerPage] = useState(10); 
 
 
-      // スプレッドシートから最新データ取得
+      // シート データ取得
       const fetchLogs = async (targetUrl = gasUrl) => {
         if (!targetUrl) return;
         setLoading(true);
@@ -220,7 +217,7 @@
         }
       }, [currentUser, gasUrl]);
 
-      // 新規ファイト追加（確認ダイアログ付き・安全版）
+      // Log ADD
       const handleAddLog = async (e) => {
         e.preventDefault();
         const matchLabel = match.trim() || "未記入";
@@ -270,7 +267,7 @@
         }
       };
 
-      // ログ削除
+      // Log Delete
       const handleDeleteLog = async (index) => {
         if (!window.confirm("このファイト記録を削除しますか？")) return;
         const updated = logs.filter((_, i) => i !== index);
@@ -293,7 +290,7 @@
         }
       };
 
-      // CSVダウンロード
+      // CSV
       const handleDownloadCSV = () => {
         const headers = ["日付・試合", "状況", "結果", "起点（主因）", "交戦時間", "地形・距離", "先手", "メモ"];
         const rows = logs.map((l) => [
@@ -309,11 +306,7 @@
         a.download = "ADDFORM_APEX_Log_" + new Date().toISOString().slice(0, 10) + ".csv";
         a.click();
       };
-
-      // =========================================================================
-      // ★ 3. 自動集計ロジック（Result Bord と完全一致）
-      // =========================================================================
-            // ★追加：第一条件・第二条件でデータを絞り込む
+      
       const filteredLogs = useMemo(() => {
         return logs.filter((item) => {
           if (filter1Key && filter1Val && item[filter1Key] !== filter1Val) return false;
@@ -322,7 +315,7 @@
         });
       }, [logs, filter1Key, filter1Val, filter2Key, filter2Val]);
 
-      // 自動計算エンジン（絞り込み後の filteredLogs を集計）
+      // 自動計算
       const stats = useMemo(() => {
         const total = filteredLogs.length;
 
@@ -356,7 +349,7 @@
           };
         });
 
-        const terrains = MASTER.terrain.map((t) => {
+          const terrains = MASTER.terrain.map((t) => {
           const sub = logs.filter((l) => l.terrain === t);
           const total = sub.length;
           const win = sub.filter((l) => l.result === "勝ち").length;
@@ -399,9 +392,7 @@
         return "text-gray-700 font-medium";
       };
 
-      // =========================================================================
-      // ★ 4. ログイン画面
-      // =========================================================================
+      // ログイン
       if (!currentUser) {
         return (
           <div className="min-h-screen bg-[#F2F2F2] flex flex-col items-center justify-center p-4">
@@ -475,10 +466,7 @@
         );
       }
 
-      // =========================================================================
-      // ★ 5. メインダッシュボード画面
-      // =========================================================================
-      // ★追加：OKボタンを押した時の「別ページ風・分析レポート画面」
+      // Dashbord
       if (showReport) {
         const keyLabels = {
           situation: "状況", result: "結果", cause: "勝敗の主因",
@@ -500,14 +488,14 @@
         const rFirstRate = rTotal > 0 ? ((rFirst / rTotal) * 100).toFixed(1) : "0.0";
         const rShareOfAll = logs.length > 0 ? ((rTotal / logs.length) * 100).toFixed(1) : "0.0";
 
-        // 勝利の主因ランキング集計
+        // 主因
         const winCauseRanking = MASTER.cause.map(c => {
           const count = filteredLogs.filter(l => l.cause === c && l.result === "勝ち").length;
           const share = rWins > 0 ? ((count / rWins) * 100).toFixed(1) : "0.0";
           return { name: c, count, share: Number(share) };
         }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
 
-        // 敗因ランキング集計
+        // 敗因
         const totalDefeats = rLosses + rThird;
         const causeRanking = MASTER.cause.map(c => {
           const count = filteredLogs.filter(l => l.cause === c && l.result !== "勝ち").length;
@@ -515,7 +503,7 @@
           return { name: c, count, share: Number(share) };
         }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
 
-        // ★地形別 勝敗バランス集計
+        // 地形別 集計
         const terrainBalanceStats = MASTER.terrain.map(t => {
           const tLogs = filteredLogs.filter(l => l.terrain === t);
           const tWins = tLogs.filter(l => l.result === "勝ち").length;
@@ -545,7 +533,7 @@
             </header>
 
             <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-              {/* 抽出条件ヘッダー */}
+              {/* ヘッダー */}
               <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                 <div className="text-xs font-bold text-[#F97316] mb-1">条件別分析</div>
                 <h2 className="text-lg font-black text-gray-900 mb-3">REPORT</h2>
@@ -559,7 +547,7 @@
                 </div>
               </div>
 
-              {/* 4つの重要数字カード */}
+              {/* 重要 */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
                   <div className="text-[11px] font-bold text-gray-500">該当ファイト数</div>
@@ -587,9 +575,9 @@
                 </div>
               </div>
 
-              {/* 上段2列：勝利の主因 vs 主な敗因 */}
+              {/* vs */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* 左：勝利の主因 */}
+                {/* 左 勝因 */}
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -616,7 +604,7 @@
                   )}
                 </div>
 
-                {/* 右：主な敗因 */}
+                {/* 右 敗因 */}
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
@@ -644,7 +632,7 @@
                 </div>
               </div>
 
-              {/* 下段1枠（全幅）：地形別 勝敗バランス（ゲージバトル） */}
+              {/* 1枠 勝敗vs */}
               <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -669,7 +657,7 @@
                   <div className="space-y-4">
                     {terrainBalanceStats.map((t) => (
                       <div key={t.name} className="p-3.5 rounded-xl bg-[#F2F2F2] border border-gray-200/80 space-y-2">
-                        {/* 上部ラベル（地形名・戦数・左右パーセント） */}
+                        {/* 地形名・戦数・左右パーセント */}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="text-xs sm:text-sm font-black text-gray-900">{t.name}</span>
@@ -688,7 +676,7 @@
                           </div>
                         </div>
 
-                        {/* 100% ゲージバトルバー（左：緑 / 右：赤） */}
+                        {/* 緑 / 赤 */}
                         <div className="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex shadow-inner">
                           {t.winRate > 0 && (
                             <div
@@ -713,7 +701,7 @@
                 )}
               </div>
 
-              {/* 該当試合の振り返りメモ一覧 */}
+              {/* メモ */}
               <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                 <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
@@ -749,7 +737,7 @@
       return (
         <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
           
-          {/* トップナビゲーションバー */}
+          {/* トップ */}
           <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
             <div className="h-1 w-full bg-[#F97316]"></div>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -788,7 +776,7 @@
             </div>
           </header>
 
-          {/* メインコンテンツ */}
+          {/* メイン */}
           <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
             <div className="bg-white rounded-xl border border-gray-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
               <div className="flex items-center gap-2">
@@ -803,7 +791,7 @@
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* 左カラム：ファイト記録入力フォーム */}
+              {/* Log ADD */}
               <div className="lg:col-span-4">
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-20">
                   <div className="bg-gray-900 px-5 py-3.5 flex items-center justify-between">
@@ -973,10 +961,9 @@
                 </div>
               </div>
 
-              {/* 右カラム：自動集計ダッシュボード */}
-                            {/* 右カラム：集計ダッシュボード */}
+              {/* 自動集計 */}
+              {/* 右 */}
               <div className="lg:col-span-8 space-y-6">
-                {/* ★追加：第一条件・第二条件フィルターパネル */}
                 <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className="text-xs font-black text-gray-900 flex items-center gap-1.5">
@@ -1070,7 +1057,7 @@
                   </div>
                 </div>
 
-                {/* 1. 全体戦績 */}
+                {/* 1. 全体 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1114,7 +1101,7 @@
                   </div>
                 </div>
 
-                {/* 2. 勝敗の主因 */}
+                {/* 2. 主因 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1201,7 +1188,7 @@
                   </div>
                 </div>
 
-                {/* 4. 交戦時間 ＆ 先手有利別 */}
+                {/* 4. 交戦時間 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-gray-200">
                     <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1243,7 +1230,7 @@
               </div>
             </div>
 
-              {/* 記録ログ一覧（表示件数・ページ送り対応） */}
+              {/* Log */}
               {(() => {
                 const totalPages = Math.max(1, Math.ceil(logs.length / logPerPage));
                 const safePage = Math.min(logPage, totalPages);
@@ -1327,7 +1314,7 @@
                       </table>
                     </div>
 
-                    {/* ページネーション操作バー */}
+                    {/* Page*/}
                     {totalPages > 1 && (
                       <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
                         <button
