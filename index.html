@@ -493,20 +493,15 @@
           return { name: c, count, share: Number(share) };
         }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
 
-        // 地形別勝率・負け率集計
-        const terrainWinStats = MASTER.terrain.map(t => {
+        // ★地形別 勝敗バランス集計
+        const terrainBalanceStats = MASTER.terrain.map(t => {
           const tLogs = filteredLogs.filter(l => l.terrain === t);
           const tWins = tLogs.filter(l => l.result === "勝ち").length;
-          const tRate = tLogs.length > 0 ? ((tWins / tLogs.length) * 100).toFixed(1) : "0.0";
-          return { name: t, total: tLogs.length, wins: tWins, rate: Number(tRate) };
-        }).filter(t => t.total > 0).sort((a, b) => b.rate - a.rate);
-
-        const terrainLossStats = MASTER.terrain.map(t => {
-          const tLogs = filteredLogs.filter(l => l.terrain === t);
-          const tDefeats = tLogs.filter(l => l.result !== "勝ち").length;
-          const tLossRate = tLogs.length > 0 ? ((tDefeats / tLogs.length) * 100).toFixed(1) : "0.0";
-          return { name: t, total: tLogs.length, defeats: tDefeats, rate: Number(tLossRate) };
-        }).filter(t => t.total > 0).sort((a, b) => b.rate - a.rate);
+          const tDefeats = tLogs.length - tWins;
+          const winRate = tLogs.length > 0 ? Number(((tWins / tLogs.length) * 100).toFixed(1)) : 0;
+          const lossRate = tLogs.length > 0 ? Number((100 - winRate).toFixed(1)) : 0;
+          return { name: t, total: tLogs.length, wins: tWins, defeats: tDefeats, winRate, lossRate };
+        }).filter(t => t.total > 0).sort((a, b) => b.winRate - a.winRate);
 
         return (
           <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
@@ -570,117 +565,130 @@
                 </div>
               </div>
 
-              {/* 2列×2段構成：左列（勝利の主因・地形別勝率）／ 右列（主な敗因・地形別負け率） */}
+              {/* 上段2列：勝利の主因 vs 主な敗因 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* 左列 */}
-                <div className="space-y-6">
-                  {/* 左上：勝利の主因 */}
-                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      この条件での勝利の主因
-                    </h3>
-                    {winCauseRanking.length === 0 ? (
-                      <p className="text-xs text-gray-500">勝利データはありません。</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {winCauseRanking.map((item, idx) => (
-                          <div key={item.name} className="space-y-1">
-                            <div className="flex justify-between text-xs font-bold">
-                              <span>{idx + 1}. {item.name}</span>
-                              <span className={item.share >= 30 ? "text-emerald-600 font-black" : "text-gray-700"}>
-                                {item.count}件 ({item.share}%)
-                              </span>
-                            </div>
-                            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                              <div className={`h-full ${item.share >= 30 ? "bg-emerald-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
-                            </div>
+                {/* 左：勝利の主因 */}
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    この条件での勝利の主因（Win Share）
+                  </h3>
+                  {winCauseRanking.length === 0 ? (
+                    <p className="text-xs text-gray-500">勝利データはありません。</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {winCauseRanking.map((item, idx) => (
+                        <div key={item.name} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span>{idx + 1}. {item.name}</span>
+                            <span className={item.share >= 30 ? "text-emerald-600 font-black" : "text-gray-700"}>
+                              {item.count}件 ({item.share}%)
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div className={`h-full ${item.share >= 30 ? "bg-emerald-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-                  {/* 左下：地形別 勝率 */}
-                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      この条件での地形別 勝率
-                    </h3>
-                    {terrainWinStats.length === 0 ? (
-                      <p className="text-xs text-gray-500">データがありません。</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {terrainWinStats.map((t) => (
-                          <div key={t.name} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F2F2F2]">
-                            <div>
-                              <div className="text-xs font-black text-gray-900">{t.name}</div>
-                              <div className="text-[11px] text-gray-500">{t.wins}勝 / {t.total}戦</div>
-                            </div>
-                            <div className={`text-base font-black ${t.rate >= 60 ? "text-emerald-600" : t.rate < 40 ? "text-red-600" : "text-gray-900"}`}>
-                              {t.rate}%
-                            </div>
+                {/* 右：主な敗因 */}
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                    この条件での主な敗因（Loss Share）
+                  </h3>
+                  {causeRanking.length === 0 ? (
+                    <p className="text-xs text-gray-500">敗北データはありません。</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {causeRanking.map((item, idx) => (
+                        <div key={item.name} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span>{idx + 1}. {item.name}</span>
+                            <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
+                              {item.count}件 ({item.share}%)
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div className={`h-full ${item.share >= 30 ? "bg-red-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 下段1枠（全幅）：地形別 勝敗バランス（ゲージバトル） */}
+              <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                    この条件での地形別 勝敗バランス（勝率 vs 負け率）
+                  </h3>
+                  <div className="flex items-center gap-4 text-[11px] font-bold">
+                    <span className="flex items-center gap-1.5 text-emerald-700">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>
+                      勝率 (Win)
+                    </span>
+                    <span className="flex items-center gap-1.5 text-red-700">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span>
+                      負け率 (Loss + 漁夫)
+                    </span>
                   </div>
                 </div>
 
-                {/* 右列 */}
-                <div className="space-y-6">
-                  {/* 右上：主な敗因 */}
-                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      この条件での敗北の主因
-                    </h3>
-                    {causeRanking.length === 0 ? (
-                      <p className="text-xs text-gray-500">敗北データはありません。</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {causeRanking.map((item, idx) => (
-                          <div key={item.name} className="space-y-1">
-                            <div className="flex justify-between text-xs font-bold">
-                              <span>{idx + 1}. {item.name}</span>
-                              <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
-                                {item.count}件 ({item.share}%)
-                              </span>
-                            </div>
-                            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                              <div className={`h-full ${item.share >= 30 ? "bg-red-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
-                            </div>
+                {terrainBalanceStats.length === 0 ? (
+                  <p className="text-xs text-gray-500">データがありません。</p>
+                ) : (
+                  <div className="space-y-4">
+                    {terrainBalanceStats.map((t) => (
+                      <div key={t.name} className="p-3.5 rounded-xl bg-[#F2F2F2] border border-gray-200/80 space-y-2">
+                        {/* 上部ラベル（地形名・戦数・左右パーセント） */}
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs sm:text-sm font-black text-gray-900">{t.name}</span>
+                            <span className="text-[11px] font-bold text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">
+                              全 {t.total} 戦
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                          <div className="flex items-center gap-3 text-xs font-black">
+                            <span className="text-emerald-600">
+                              勝率 {t.winRate}% <span className="text-[11px] font-bold text-gray-500">({t.wins}勝)</span>
+                            </span>
+                            <span className="text-gray-300">|</span>
+                            <span className="text-red-600">
+                              負け率 {t.lossRate}% <span className="text-[11px] font-bold text-gray-500">({t.defeats}敗)</span>
+                            </span>
+                          </div>
+                        </div>
 
-                  {/* 右下：地形別 負け率 */}
-                  <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                    <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      この条件での地形別 負け率（敗北＋漁夫）
-                    </h3>
-                    {terrainLossStats.length === 0 ? (
-                      <p className="text-xs text-gray-500">データがありません。</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {terrainLossStats.map((t) => (
-                          <div key={t.name} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F2F2F2]">
-                            <div>
-                              <div className="text-xs font-black text-gray-900">{t.name}</div>
-                              <div className="text-[11px] text-gray-500">{t.defeats}敗 / {t.total}戦</div>
+                        {/* 100% ゲージバトルバー（左：緑 / 右：赤） */}
+                        <div className="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex shadow-inner">
+                          {t.winRate > 0 && (
+                            <div
+                              className="bg-emerald-500 h-full flex items-center justify-start pl-2 text-[10px] font-black text-white transition-all duration-300"
+                              style={{ width: `${t.winRate}%` }}
+                            >
+                              {t.winRate >= 15 ? `${t.winRate}%` : ""}
                             </div>
-                            <div className={`text-base font-black ${t.rate >= 60 ? "text-red-600" : t.rate < 40 ? "text-emerald-600" : "text-gray-900"}`}>
-                              {t.rate}%
+                          )}
+                          {t.lossRate > 0 && (
+                            <div
+                              className="bg-red-500 h-full flex items-center justify-end pr-2 text-[10px] font-black text-white transition-all duration-300"
+                              style={{ width: `${t.lossRate}%` }}
+                            >
+                              {t.lossRate >= 15 ? `${t.lossRate}%` : ""}
                             </div>
-                          </div>
-                        ))}
+                          )}
+                        </div>
                       </div>
-                    )}
+                    ))}
                   </div>
-                </div>
+                )}
               </div>
 
               {/* 該当試合の振り返りメモ一覧 */}
