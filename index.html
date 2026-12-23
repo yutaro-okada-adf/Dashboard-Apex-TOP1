@@ -1,1354 +1,1363 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADD-FORM.esports | APEX Fight-analytics Dashboard</title>
-    <link rel="icon" type="image/png" href="./LOGO_eBC.png" />
-  　<link rel="apple-touch-icon" href="./LOGO_eBC.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADD-FORM.esports | Team Portal</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
       background-color: #F2F2F2;
       color: #111827;
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #E5E7EB; }
-    ::-webkit-scrollbar-thumb { background: #9CA3AF; border-radius: 3px; }
+    .accent-orange { color: #FF5500; }
+    .hidden { display: none !important; }
+
+    /* ==================== LOGIN SCREEN ==================== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: #F2F2F2;
+    }
+    .login-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 44px 36px 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background-color: #FF5500;
+    }
+    .login-logo {
+      font-size: 24px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+      margin-bottom: 6px;
+    }
+    .login-sub {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      letter-spacing: 0.08em;
+      margin-bottom: 18px;
+    }
+    .login-catch {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 28px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .login-input {
+      width: 100%;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0F172A;
+      transition: all 0.15s ease;
+    }
+    .login-input::placeholder { color: #94A3B8; }
+    .login-input:focus {
+      outline: none;
+      border-color: #0F172A;
+      background-color: #FFFFFF;
+    }
+    .btn-login-submit {
+      width: 100%;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 18px;
+      cursor: pointer;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+    .btn-login-submit:hover { background-color: #1E293B; }
+    .btn-login-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .login-footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #94A3B8;
+      margin-top: 22px;
+    }
+    .error-msg {
+      color: #DC2626;
+      background-color: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* ==================== HEADER ==================== */
+    header {
+      background-color: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 0 24px;
+      min-height: 56px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 18px;
+      background-color: #CBD5E1;
+    }
+    .brand-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .controls-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    nav.tab-nav {
+      display: flex;
+      background-color: #F1F5F9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+    }
+    .tab-btn {
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+    }
+    .tab-btn.inactive {
+      background-color: transparent;
+      color: #475569;
+    }
+    .tab-btn.inactive:hover { color: #0F172A; }
+
+    .btn-header-outline {
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-header-outline:hover {
+      background-color: #F8FAFC;
+      border-color: #94A3B8;
+    }
+    .user-name-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0F172A;
+      padding: 0 4px;
+    }
+
+    /* ==================== SUB BANNER (SLOGAN BAR) ==================== */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+    }
+    .slogan-bar {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+    .slogan-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1E293B;
+    }
+    .slogan-bar-accent {
+      width: 4px;
+      height: 16px;
+      background-color: #FF5500;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .slogan-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .dept-unit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .role-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #FFFFFF;
+    }
+    .role-TOP { background-color: #FF5500; }
+    .role-FREE { background-color: #2563EB; }
+    .role-SUPPORT, .role-ADMIN { background-color: #0F172A; }
+
+    /* ==================== COMMON CARDS & BUTTONS ==================== */
+    .card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .card-header-dark {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 12px 12px 0 0;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-with-dark-header {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      overflow: hidden;
+    }
+    .card-body-padded { padding: 18px; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-orange {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #FF5500;
+      display: inline-block;
+    }
+    .input-box {
+      width: 100%;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #0F172A;
+    }
+    .input-box:focus {
+      outline: none;
+      border-color: #0F172A;
+      background-color: #FFFFFF;
+    }
+    .btn-black {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+    .btn-black:hover { background-color: #1E293B; }
+    .btn-gray {
+      padding: 6px 12px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      font-family: inherit;
+      color: #334155;
+      cursor: pointer;
+    }
+    .btn-gray:hover { background-color: #F1F5F9; }
+
+    /* ==================== SCHEDULE TAB ==================== */
+    .cal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .cal-title-group { display: flex; align-items: center; gap: 14px; }
+    .cal-month-label { font-size: 18px; font-weight: 900; color: #0F172A; }
+    .legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; font-weight: 700; color: #475569; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .dot-ok { background-color: #10B981; }
+    .dot-pend { background-color: #F59E0B; }
+    .dot-ng { background-color: #EF4444; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-left: 1px solid #E2E8F0;
+    }
+    .calendar-header {
+      border-top: 1px solid #E2E8F0;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      text-align: center;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+    .cal-th { padding: 9px 4px; border-right: 1px solid #1E293B; border-bottom: 1px solid #E2E8F0; }
+    .calendar-cell {
+      min-height: 125px;
+      border-right: 1px solid #E2E8F0;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      transition: background-color 0.12s ease;
+    }
+    .calendar-cell:hover { background-color: #F8FAFC; }
+    .calendar-cell.empty { background-color: #F8FAFC; cursor: default; }
+    .cell-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .day-num { font-size: 13px; font-weight: 800; color: #1E293B; }
+    .text-sun { color: #EF4444; }
+    .text-sat { color: #3B82F6; }
+    .add-hint {
+      opacity: 0;
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .calendar-cell:hover .add-hint { opacity: 1; }
+    .entries-wrap { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 110px; }
+    .entry-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge-ok { background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+    .badge-pend { background-color: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+    .badge-ng { background-color: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+    .unit-tag {
+      font-size: 9px;
+      background: rgba(15, 23, 42, 0.1);
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+
+    /* ==================== VOD REVIEW TAB ==================== */
+    .vod-layout { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; }
+    @media (max-width: 1024px) { .vod-layout { grid-template-columns: 1fr; } }
+    .vod-col { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .player-wrapper {
+      background-color: #0F172A;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border: 1px solid #E2E8F0;
+    }
+    .player-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94A3B8;
+      padding: 24px;
+      text-align: center;
+    }
+    #ytPlayerContainer { width: 100%; height: 100%; }
+    .ts-form-box {
+      background-color: #F8FAFC;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ts-list { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; }
+    .ts-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .ts-item:hover { border-color: #CBD5E1; }
+    .ts-time-btn {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+    .ts-time-btn:hover { background-color: #FF5500; }
+    .ts-comment { font-size: 13px; color: #1E293B; flex: 1; line-height: 1.45; word-break: break-word; }
+    .btn-del-text { background: none; border: none; color: #EF4444; font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .btn-del-text:hover { text-decoration: underline; }
+
+    /* ==================== MODAL ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-card {
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      border: 1px solid #E2E8F0;
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-close { background: none; border: none; font-size: 22px; font-weight: 700; color: #64748B; cursor: pointer; }
+    .modal-entry-list { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; margin-bottom: 14px; }
+    .modal-entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .radio-group { display: flex; gap: 8px; margin: 4px 0; }
+    .radio-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .loading-banner {
+      background: #0F172A;
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px;
+      letter-spacing: 0.04em;
+    }
   </style>
 </head>
 <body>
-  <div id="root"></div>
 
-  <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">
+        ADD-FORM<span class="accent-orange">.</span>esports
+      </div>
+      <div class="login-sub">ADD-FORM.esports Team Portal</div>
+      <div class="login-catch">あなたの『カタチ』に新しい <span class="accent-orange">＋</span> を。</div>
 
-    // ログイン Set
-    const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
+      <div id="loginError" class="error-msg hidden"></div>
 
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzIQUnR1IwzW6aqHW44GSacQQXw2hadXYIuMP-cI3_aeVejtGccdqRjxowbt8eQwehq/exec";
-          const AUTH_GAS_URL = "https://script.google.com/macros/s/AKfycbw5wpHD8Jy9GTc02QqSjH5mlOh5hcc4P21DAM_-ouWDPGsTs3fVp1ca0vmRnEASugtuLQ/exec";
-    const MASTER = {
-      situation: ["攻め", "受け"],
-      result: ["勝ち", "負け", "漁夫負け"],
-      cause: [
-        "展開・射線",
-        "カバー・フォーカス",
-        "孤立・飛び出し",
-        "スキル・ウルト",
-        "ポジション",
-        "索敵・情報",
-        "引き際・詰め判断",
-        "純粋な撃ち合い"
-      ],
-      duration: ["30秒以内", "30秒超"],
-      terrain: [
-        "室内・建物",
-        "通路・閉所",
-        "平地・開けた場所",
-        "高所・低所"
-      ],
-      initiative: ["味方が先手", "敵が先手", "五分"]
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">ログイン ID</label>
+          <input id="loginIdInput" type="text" class="login-input" placeholder="ID" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">パスワード</label>
+          <input id="loginPassInput" type="password" class="login-input" placeholder="Password" required>
+        </div>
+        <button id="loginBtn" type="submit" class="btn-login-submit">
+          ログイン <span class="accent-orange">＋</span>
+        </button>
+      </form>
+
+      <div class="login-footer-note">※ パスワードを忘れた場合は管理者へ連絡ください</div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN PORTAL SCREEN ==================== -->
+  <div id="portalScreen" class="hidden" style="min-height:100vh; display:flex; flex-direction:column;">
+    <div id="syncBanner" class="loading-banner hidden">スプレッドシートと同期中...</div>
+
+    <header>
+      <div class="brand-area">
+        <h1 class="brand-title">
+          ADD-FORM<span class="accent-orange">.</span>esports
+        </h1>
+        <span class="brand-divider"></span>
+        <span class="brand-subtitle">Team Portal</span>
+      </div>
+
+      <div class="controls-area">
+        <div id="supportFilterBox" class="hidden" style="display:flex; align-items:center; gap:6px;">
+          <select id="supportUnitFilter" class="btn-header-outline" onchange="renderAll()">
+            <option value="ALL">表示: ALL（TOP + FREE）</option>
+            <option value="TOP">表示: TOPのみ</option>
+            <option value="FREE">表示: FREEのみ</option>
+          </select>
+        </div>
+
+        <nav class="tab-nav">
+          <button id="tabBtnSchedule" class="tab-btn active" onclick="switchTab('schedule')">Schedule</button>
+          <button id="tabBtnVod" class="tab-btn inactive" onclick="switchTab('vod')">VOD Review</button>
+        </nav>
+
+        <button class="btn-header-outline" onclick="fetchPortalData()">データ更新</button>
+        <span id="headerUserName" class="user-name-label">PLAYER 1</span>
+        <button class="btn-header-outline" onclick="logout()">ログアウト</button>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <div class="slogan-bar">
+        <div class="slogan-left">
+          <span class="slogan-bar-accent"></span>
+          <span>#ゲームの熱狂を、一生モノの『強さ』に変える。</span>
+        </div>
+        <div class="slogan-right">
+          <span>所属部門 :</span>
+          <span class="dept-unit-pill">
+            <span id="headerDeptText">APEX</span>
+            <span id="headerRoleBadge" class="role-badge role-TOP">TOP</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: SCHEDULE ==================== -->
+      <section id="tabSchedule">
+        <div class="card">
+          <div class="cal-toolbar">
+            <div class="cal-title-group">
+              <h2 id="currentMonthLabel" class="cal-month-label">2026年 12月</h2>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-gray" onclick="changeMonth(-1)">◀ 前月</button>
+                <button class="btn-gray" onclick="resetToToday()">今月</button>
+                <button class="btn-gray" onclick="changeMonth(1)">翌月 ▶</button>
+              </div>
+            </div>
+            <div class="legend-group">
+              <span><span class="dot dot-ok"></span>○ 参加</span>
+              <span><span class="dot dot-pend"></span>△ 未確定</span>
+              <span><span class="dot dot-ng"></span>× 不参加</span>
+              <span style="color:#94A3B8;">※日付枠をクリックして出欠を追加</span>
+            </div>
+          </div>
+
+          <div class="calendar-grid calendar-header">
+            <div class="cal-th" style="color:#FCA5A5;">SUN (日)</div>
+            <div class="cal-th">MON (月)</div>
+            <div class="cal-th">TUE (火)</div>
+            <div class="cal-th">WED (水)</div>
+            <div class="cal-th">THU (木)</div>
+            <div class="cal-th">FRI (金)</div>
+            <div class="cal-th" style="color:#93C5FD;">SAT (土)</div>
+          </div>
+
+          <div id="calendarBody" class="calendar-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: VOD REVIEW ==================== -->
+      <section id="tabVod" class="hidden">
+        <div class="vod-layout">
+          <div class="vod-col">
+            <div class="card-with-dark-header">
+              <div class="card-header-dark">
+                <span class="accent-orange">＋</span> New VOD Log（YouTube動画を追加）
+              </div>
+              <div class="card-body-padded">
+                <div class="form-row">
+                  <select id="vodUnitSelect" class="input-box hidden" style="max-width:110px; font-weight:700;">
+                    <option value="TOP">TOP用</option>
+                    <option value="FREE">FREE用</option>
+                  </select>
+                  <input id="vodTitleInput" type="text" class="input-box" style="flex:1;" placeholder="タイトル（例：12/23 スクリム）">
+                  <input id="vodUrlInput" type="text" class="input-box" style="flex:1;" placeholder="YouTube URLを貼り付け">
+                  <button class="btn-black" onclick="addVod()">追加 ＋</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:10px; flex:1;">
+                <span class="dot-orange"></span>
+                <label style="font-size:12px; font-weight:800; color:#334155; white-space:nowrap;">視聴中の動画:</label>
+                <select id="vodSelect" class="input-box" style="font-weight:700;" onchange="selectVod()"></select>
+              </div>
+              <button class="btn-del-text" onclick="deleteCurrentVod()">動画を削除</button>
+            </div>
+
+            <div class="player-wrapper">
+              <div id="playerPlaceholder" class="player-placeholder">
+                <p style="font-weight:700; font-size:14px; margin-bottom:6px; color:#E2E8F0;">動画が選択されていません</p>
+                <p style="font-size:12px;">上の「New VOD Log」からYouTubeのURLを追加してください</p>
+              </div>
+              <div id="ytPlayerContainer" class="hidden"></div>
+            </div>
+          </div>
+
+          <div class="vod-col">
+            <div class="card" style="flex:1; display:flex; flex-direction:column;">
+              <h3 class="section-title"><span class="dot-orange"></span>タイムスタンプ ＆ 振り返りメモ</h3>
+
+              <div class="ts-form-box">
+                <div class="form-row">
+                  <input id="tsTimeInput" type="text" class="input-box" style="max-width:125px; font-family:monospace; font-weight:700;" placeholder="時間 (例: 12:34)">
+                  <button type="button" class="btn-gray" onclick="grabCurrentTime()">⏱ 今の時間を取得</button>
+                </div>
+                <div class="form-row">
+                  <input id="tsCommentInput" type="text" class="input-box" style="flex:1;" placeholder="気づき・改善点・コメントを入力...">
+                  <button class="btn-black" onclick="addTimestamp()">記録 ＋</button>
+                </div>
+              </div>
+
+              <div id="timestampList" class="ts-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SCHEDULE ENTRY ==================== -->
+  <div id="scheduleModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalDateTitle" style="font-size:16px; font-weight:900; color:#0F172A;">2026-12-23</h3>
+        <button class="modal-close" onclick="closeScheduleModal()">&times;</button>
+      </div>
+
+      <p style="font-size:11px; font-weight:700; color:#64748B; margin-bottom:8px;">登録済みのメンバー状況</p>
+      <div id="modalEntryList" class="modal-entry-list"></div>
+
+      <hr style="border:none; border-top:1px solid #E2E8F0; margin:14px 0;">
+
+      <p style="font-size:12px; font-weight:800; color:#0F172A; margin-bottom:10px;"><span class="accent-orange">＋</span> 予定・出欠を追加する</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div id="modalUnitBox" class="hidden">
+          <label class="form-label">登録先ユニット（SUPPORT権限）</label>
+          <select id="modalUnitSelect" class="input-box" style="font-weight:700;">
+            <option value="TOP">TOP</option>
+            <option value="FREE">FREE</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label">表示名</label>
+          <input id="memberNameInput" type="text" class="input-box" placeholder="表示名">
+        </div>
+        
+        <div class="radio-group">
+          <label class="radio-label" style="background:#ECFDF5; border-color:#A7F3D0; color:#065F46;">
+            <input type="radio" name="statusRadio" value="○" checked> ○ 参加
+          </label>
+          <label class="radio-label" style="background:#FFFBEB; border-color:#FDE68A; color:#92400E;">
+            <input type="radio" name="statusRadio" value="△"> △ 未確定
+          </label>
+          <label class="radio-label" style="background:#FEF2F2; border-color:#FECACA; color:#991B1B;">
+            <input type="radio" name="statusRadio" value="×"> × 不参加
+          </label>
+        </div>
+
+        <input id="scheduleNoteInput" type="text" class="input-box" placeholder="備考（任意：例 21時〜OK、スクリム希望）">
+        <button class="btn-black" style="width:100%; padding:11px;" onclick="saveScheduleEntry()">追加する ＋</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyjRZovDsvrMKQGj_8yPgBfCnQQLdk5L-lVNKIfwpuFCZhZV3ypAJWiMvTwy6CnPvdQVw/exec";
+
+    let currentUser = null;
+    let portalData = { schedules: {}, vods: [] };
+    let currentYear = 2026;
+    let currentMonth = 11;
+    let selectedDateStr = '';
+    let selectedVodId = null;
+    let ytPlayer = null;
+    let ytApiReady = false;
+
+    const SESSION_KEY = 'addform_portal_session_v1';
+
+    window.onload = () => {
+      const today = new Date();
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+
+      const tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.getElementsByTagName('script')[0].parentNode.insertBefore(tag, document.getElementsByTagName('script')[0]);
+
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (saved && saved.user && (Date.now() - saved.timestamp < 24 * 60 * 60 * 1000)) {
+        currentUser = saved.user;
+        initPortalUI();
+        fetchPortalData();
+      }
     };
 
-    const SAMPLE_LOGS = [
-      { match: "12/10 R1", situation: "攻め", result: "勝ち", cause: "スキル・ウルト差", duration: "30秒以内", terrain: "室内・建物", initiative: "味方が先手", memo: "ウルト合わせ成功" },
-      { match: "12/10 R2", situation: "受け", result: "漁夫負け", cause: "展開・射線", duration: "30秒超", terrain: "平地・開けた場所", initiative: "五分", memo: "交戦が長引き別部隊に挟まれた" },
-      { match: "12/10 R3", situation: "攻め", result: "負け", cause: "単体孤立", duration: "30秒超", terrain: "通路・閉所", initiative: "敵が先手", memo: "先頭が単独で詰めてフォーカス被弾" }
-    ];
+    function onYouTubeIframeAPIReady() {
+      ytApiReady = true;
+      if (selectedVodId) loadYouTubeVideo();
+    }
 
-    function App() {
+    function setSyncing(isSyncing) {
+      const banner = document.getElementById('syncBanner');
+      if (isSyncing) banner.classList.remove('hidden');
+      else banner.classList.add('hidden');
+    }
 
-      const [currentUser, setCurrentUser] = useState(() => {
-        const saved = localStorage.getItem("addform_apex_user_v3");
-        if (!saved) return null;
-        try {
-          const parsed = JSON.parse(saved);
-          if (Date.now() - parsed.loginTime > SESSION_DURATION_MS) {
-            localStorage.removeItem("addform_apex_user_v3");
-            return null;
-          }
-          return parsed;
-        } catch {
-          return null;
-        }
+    async function callGas(payload) {
+      const res = await fetch(GAS_WEBAPP_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
+      return await res.json();
+    }
 
-      const [idInput, setIdInput] = useState("");
-      const [passInput, setPassInput] = useState("");
-      const [authError, setAuthError] = useState(false);
-      const [authLoading, setAuthLoading] = useState(false);
+    // ==================== AUTHENTICATION ====================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginIdInput').value.trim();
+      const password = document.getElementById('loginPassInput').value.trim();
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
 
-      useEffect(() => {
-        if (!currentUser) return;
-        const timer = setInterval(() => {
-          const saved = localStorage.getItem("addform_apex_user_v3");
-          if (!saved) {
-            setCurrentUser(null);
-            return;
-          }
-          try {
-            const parsed = JSON.parse(saved);
-            if (Date.now() - parsed.loginTime > SESSION_DURATION_MS) {
-              localStorage.removeItem("addform_apex_user_v3");
-              setCurrentUser(null);
-            }
-          } catch {
-            setCurrentUser(null);
-          }
-        }, 60 * 1000);
-        return () => clearInterval(timer);
-      }, [currentUser]);
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '認証中...';
 
-      const handleLogin = async (e) => {
-        e.preventDefault();
-        if (!AUTH_GAS_URL) {
-          alert("認証用のスプレッドシートURLが設定されていません。");
-          return;
+      try {
+        const res = await callGas({ action: 'login', id, password });
+        if (res.status === 'ok') {
+          currentUser = res.user;
+          localStorage.setItem(SESSION_KEY, JSON.stringify({
+            user: currentUser,
+            timestamp: Date.now()
+          }));
+          initPortalUI();
+          await fetchPortalData();
+        } else {
+          errEl.textContent = res.message || 'ログインに失敗しました';
+          errEl.classList.remove('hidden');
         }
-        setAuthLoading(true);
-        setAuthError(false);
+      } catch (err) {
+        errEl.textContent = '通信エラーが発生しました';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'ログイン <span class="accent-orange">＋</span>';
+      }
+    }
 
-        try {
-          const res = await fetch(AUTH_GAS_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({
-              action: "login",
-              id: idInput.trim(),
-              pass: passInput
-            })
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById('portalScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function initPortalUI() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('portalScreen').classList.remove('hidden');
+
+      document.getElementById('headerDeptText').textContent = currentUser.dept + '部門';
+      const roleBadge = document.getElementById('headerRoleBadge');
+      roleBadge.textContent = currentUser.role;
+      roleBadge.className = 'role-badge role-' + currentUser.role;
+      document.getElementById('headerUserName').textContent = currentUser.displayName;
+
+      const isSupport = (currentUser.role === 'SUPPORT' || currentUser.role === 'ADMIN');
+      document.getElementById('supportFilterBox').classList.toggle('hidden', !isSupport);
+      document.getElementById('vodUnitSelect').classList.toggle('hidden', !isSupport);
+      document.getElementById('modalUnitBox').classList.toggle('hidden', !isSupport);
+    }
+
+    async function fetchPortalData() {
+      if (!currentUser) return;
+      setSyncing(true);
+      try {
+        const res = await callGas({
+          action: 'getData',
+          dept: currentUser.dept,
+          role: currentUser.role
+        });
+        if (res.status === 'ok') {
+          portalData.schedules = res.schedules || {};
+          portalData.vods = res.vods || [];
+          renderAll();
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    function getActiveUnitFilter() {
+      if (currentUser.role !== 'SUPPORT' && currentUser.role !== 'ADMIN') {
+        return currentUser.role;
+      }
+      return document.getElementById('supportUnitFilter').value;
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderVodSelector();
+    }
+
+    function switchTab(tab) {
+      const schedSec = document.getElementById('tabSchedule');
+      const vodSec = document.getElementById('tabVod');
+      const btnSched = document.getElementById('tabBtnSchedule');
+      const btnVod = document.getElementById('tabBtnVod');
+
+      if (tab === 'schedule') {
+        schedSec.classList.remove('hidden');
+        vodSec.classList.add('hidden');
+        btnSched.className = 'tab-btn active';
+        btnVod.className = 'tab-btn inactive';
+      } else {
+        schedSec.classList.add('hidden');
+        vodSec.classList.remove('hidden');
+        btnVod.className = 'tab-btn active';
+        btnSched.className = 'tab-btn inactive';
+        renderVodSelector();
+      }
+    }
+
+    // ==================== CALENDAR LOGIC ====================
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    }
+
+    function resetToToday() {
+      const today = new Date();
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('currentMonthLabel').textContent = `${currentYear}年 ${currentMonth + 1}月`;
+      const body = document.getElementById('calendarBody');
+      body.innerHTML = '';
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const unitFilter = getActiveUnitFilter();
+      const isSupport = (currentUser.role === 'SUPPORT' || currentUser.role === 'ADMIN');
+
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'calendar-cell empty';
+        body.appendChild(emptyCell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        let entries = portalData.schedules[dateStr] || [];
+        if (unitFilter !== 'ALL') {
+          entries = entries.filter(e => e.unit === unitFilter);
+        }
+
+        const dayOfWeek = (firstDay + day - 1) % 7;
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell';
+        cell.onclick = () => openScheduleModal(dateStr);
+
+        let dateClass = dayOfWeek === 0 ? 'text-sun' : (dayOfWeek === 6 ? 'text-sat' : '');
+
+        let html = `
+          <div class="cell-top">
+            <span class="day-num ${dateClass}">${day}</span>
+            <span class="add-hint">＋追加</span>
+          </div>
+          <div class="entries-wrap">
+        `;
+
+        entries.forEach(item => {
+          let badgeClass = item.status === '△' ? 'badge-pend' : (item.status === '×' ? 'badge-ng' : 'badge-ok');
+          const unitPrefix = isSupport ? `<span class="unit-tag">${escapeHtml(item.unit)}</span>` : '';
+          html += `
+            <div class="entry-badge ${badgeClass}" title="[${item.unit}] ${item.name} (${item.status}) ${item.note || ''}">
+              ${unitPrefix}${item.status} ${escapeHtml(item.name)} ${item.note ? '(' + escapeHtml(item.note) + ')' : ''}
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+        cell.innerHTML = html;
+        body.appendChild(cell);
+      }
+    }
+
+    function openScheduleModal(dateStr) {
+      selectedDateStr = dateStr;
+      document.getElementById('modalDateTitle').textContent = `${dateStr} (${currentUser.dept})`;
+      document.getElementById('memberNameInput').value = currentUser.displayName;
+      document.getElementById('scheduleModal').classList.remove('hidden');
+      renderModalEntries();
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('scheduleModal').classList.add('hidden');
+    }
+
+    function renderModalEntries() {
+      const listEl = document.getElementById('modalEntryList');
+      const unitFilter = getActiveUnitFilter();
+      let entries = portalData.schedules[selectedDateStr] || [];
+      if (unitFilter !== 'ALL') {
+        entries = entries.filter(e => e.unit === unitFilter);
+      }
+
+      if (entries.length === 0) {
+        listEl.innerHTML = '<p style="font-size:12px; color:#94A3B8;">まだ登録がありません</p>';
+        return;
+      }
+      listEl.innerHTML = entries.map(item => `
+        <div class="modal-entry-row">
+          <div>
+            <span class="unit-tag">${escapeHtml(item.unit)}</span>
+            <strong>${item.status} ${escapeHtml(item.name)}</strong>
+            ${item.note ? `<span style="color:#64748B; margin-left:6px;">(${escapeHtml(item.note)})</span>` : ''}
+          </div>
+          <button class="btn-del-text" onclick="deleteScheduleEntry('${item.id}')">削除</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveScheduleEntry() {
+      const name = document.getElementById('memberNameInput').value.trim();
+      if (!name) { alert('表示名を入力してください'); return; }
+      const status = document.querySelector('input[name="statusRadio"]:checked').value;
+      const note = document.getElementById('scheduleNoteInput').value.trim();
+      const isSupport = (currentUser.role === 'SUPPORT' || currentUser.role === 'ADMIN');
+      const targetUnit = isSupport ? document.getElementById('modalUnitSelect').value : currentUser.role;
+
+      setSyncing(true);
+      try {
+        const res = await callGas({
+          action: 'addSchedule',
+          dept: currentUser.dept,
+          unit: targetUnit,
+          date: selectedDateStr,
+          name: name,
+          status: status,
+          note: note
+        });
+        if (res.status === 'ok') {
+          if (!portalData.schedules[selectedDateStr]) portalData.schedules[selectedDateStr] = [];
+          portalData.schedules[selectedDateStr].push({
+            id: res.id,
+            dept: currentUser.dept,
+            unit: targetUnit,
+            name: name,
+            status: status,
+            note: note
           });
-          const data = await res.json();
-
-          if (data.status === "ok" && data.user) {
-            const session = {
-              id: data.user.id,
-              name: data.user.name,
-              loginTime: Date.now()
-            };
-            localStorage.setItem("addform_apex_user_v3", JSON.stringify(session));
-            setCurrentUser(session);
-            setAuthError(false);
-          } else {
-            setAuthError(true);
-          }
-        } catch (err) {
-          setAuthError(true);
-        } finally {
-          setAuthLoading(false);
+          document.getElementById('scheduleNoteInput').value = '';
+          renderModalEntries();
+          renderCalendar();
         }
-      };
+      } finally {
+        setSyncing(false);
+      }
+    }
 
-      const handleLogout = () => {
-        localStorage.removeItem("addform_apex_user_v3");
-        setCurrentUser(null);
-        setIdInput("");
-        setPassInput("");
-      };
+    async function deleteScheduleEntry(entryId) {
+      setSyncing(true);
+      try {
+        await callGas({ action: 'deleteSchedule', entryId });
+        portalData.schedules[selectedDateStr] = (portalData.schedules[selectedDateStr] || []).filter(e => e.id !== entryId);
+        renderModalEntries();
+        renderCalendar();
+      } finally {
+        setSyncing(false);
+      }
+    }
 
-      // シート連携
-      const [gasUrl, setGasUrl] = useState(() => {
-        return DEFAULT_GAS_URL || localStorage.getItem("addform_gas_url") || "";
-      });
-      const [showSettings, setShowSettings] = useState(false);
-      const [tempGasUrl, setTempGasUrl] = useState(gasUrl);
+    // ==================== VOD & YOUTUBE TIMESTAMP LOGIC ====================
+    function extractYouTubeId(url) {
+      const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|live\/)([^#\&\?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
 
-      const [logs, setLogs] = useState(() => {
-        const local = localStorage.getItem("addform_apex_logs_local");
-        return local ? JSON.parse(local) : SAMPLE_LOGS;
-      });
-      const [loading, setLoading] = useState(false);
-      const [syncStatus, setSyncStatus] = useState("idle");
-      const [statusMsg, setStatusMsg] = useState("");
+    async function addVod() {
+      const title = document.getElementById('vodTitleInput').value.trim();
+      const url = document.getElementById('vodUrlInput').value.trim();
+      const videoId = extractYouTubeId(url);
+      if (!videoId) { alert('有効なYouTubeのURLを入力してください'); return; }
 
-      // 入力フォーム
-      const [match, setMatch] = useState("");
-      const [situation, setSituation] = useState("攻め");
-      const [result, setResult] = useState("勝ち");
-      const [cause, setCause] = useState(MASTER.cause[0]);
-      const [duration, setDuration] = useState("30秒以内");
-      const [terrain, setTerrain] = useState(MASTER.terrain[0]);
-            const [initiative, setInitiative] = useState("味方が先手");
-      const [memo, setMemo] = useState("");
+      const isSupport = (currentUser.role === 'SUPPORT' || currentUser.role === 'ADMIN');
+      const targetUnit = isSupport ? document.getElementById('vodUnitSelect').value : currentUser.role;
+      const finalTitle = title || `無題のVOD (${new Date().toLocaleDateString()})`;
 
-      // フィルター
-      const [filter1Key, setFilter1Key] = useState("");
-      const [filter1Val, setFilter1Val] = useState("");
-      const [filter2Key, setFilter2Key] = useState("");
-      const [filter2Val, setFilter2Val] = useState("");
-      const [showReport, setShowReport] = useState(false);
-      const [logPage, setLogPage] = useState(1);
-      const [logPerPage, setLogPerPage] = useState(10); 
-
-
-      // シート データ取得
-      const fetchLogs = async (targetUrl = gasUrl) => {
-        if (!targetUrl) return;
-        setLoading(true);
-        setSyncStatus("syncing");
-        try {
-          const res = await fetch(targetUrl);
-          const data = await res.json();
-          if (data.status === "ok" && Array.isArray(data.logs)) {
-            setLogs(data.logs);
-            localStorage.setItem("addform_apex_logs_local", JSON.stringify(data.logs));
-            setSyncStatus("ok");
-            setStatusMsg("スプレッドシート同期完了");
-          } else {
-            throw new Error(data.message || "取得エラー");
-          }
-        } catch (err) {
-          setSyncStatus("error");
-          setStatusMsg("接続エラー: URL設定を確認してください");
-        } finally {
-          setLoading(false);
-        }
-      };
-
-      useEffect(() => {
-        if (currentUser && gasUrl) {
-          fetchLogs(gasUrl);
-        }
-      }, [currentUser, gasUrl]);
-
-      // Log ADD
-      const handleAddLog = async (e) => {
-        e.preventDefault();
-        const matchLabel = match.trim() || "未記入";
-        const confirmText = [
-          "以下の内容でファイト結果を記録しますか？",
-          "",
-          "・日付・試合：" + matchLabel,
-          "・状況：" + situation + " ／ 結果：" + result,
-          "・起点：" + cause,
-          "・交戦時間：" + duration + " ／ 地形：" + terrain,
-          "・先手：" + initiative,
-          "・メモ：" + (memo.trim() || "なし")
-        ].join("\n");
-
-        if (!window.confirm(confirmText)) return;
-
-        const newEntry = {
-          match: matchLabel,
-          situation,
-          result,
-          cause,
-          duration,
-          terrain,
-          initiative,
-          memo: memo.trim()
-        };
-
-        const updated = [...logs, newEntry];
-        setLogs(updated);
-        localStorage.setItem("addform_apex_logs_local", JSON.stringify(updated));
-        setMemo("");
-
-        if (gasUrl) {
-          setSyncStatus("syncing");
-          try {
-            await fetch(gasUrl, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain" },
-              body: JSON.stringify({ action: "add", row: newEntry })
-            });
-            setTimeout(() => fetchLogs(gasUrl), 1200);
-          } catch (err) {
-            setSyncStatus("error");
-            setStatusMsg("送信エラー");
-          }
-        }
-      };
-
-      // Log Delete
-      const handleDeleteLog = async (index) => {
-        if (!window.confirm("このファイト記録を削除しますか？")) return;
-        const updated = logs.filter((_, i) => i !== index);
-        setLogs(updated);
-        localStorage.setItem("addform_apex_logs_local", JSON.stringify(updated));
-
-        if (gasUrl) {
-          setSyncStatus("syncing");
-          try {
-            await fetch(gasUrl, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain" },
-              body: JSON.stringify({ action: "delete", index })
-            });
-            setTimeout(() => fetchLogs(gasUrl), 1200);
-          } catch (err) {
-            setSyncStatus("error");
-          }
-        }
-      };
-
-      // CSV
-      const handleDownloadCSV = () => {
-        const headers = ["日付・試合", "状況", "結果", "起点（主因）", "交戦時間", "地形・距離", "先手", "メモ"];
-        const rows = logs.map((l) => [
-          l.match, l.situation, l.result, l.cause, l.duration, l.terrain, l.initiative, l.memo
-        ]);
-        const csv = [headers, ...rows]
-          .map((r) => r.map((v) => '"' + String(v || "").replace(/"/g, '""') + '"').join(","))
-          .join("\n");
-        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "ADDFORM_APEX_Log_" + new Date().toISOString().slice(0, 10) + ".csv";
-        a.click();
-      };
-      
-      const filteredLogs = useMemo(() => {
-        return logs.filter((item) => {
-          if (filter1Key && filter1Val && item[filter1Key] !== filter1Val) return false;
-          if (filter2Key && filter2Val && item[filter2Key] !== filter2Val) return false;
-          return true;
+      setSyncing(true);
+      try {
+        const res = await callGas({
+          action: 'addVod',
+          dept: currentUser.dept,
+          unit: targetUnit,
+          title: finalTitle,
+          videoId: videoId,
+          createdBy: currentUser.displayName
         });
-      }, [logs, filter1Key, filter1Val, filter2Key, filter2Val]);
-
-      // 自動計算
-      const stats = useMemo(() => {
-        const total = filteredLogs.length;
-
-        const calcRate = (num, den) => (den === 0 ? 0 : (num / den) * 100);
-
-        const summarizeGroup = (subset) => {
-          const total = subset.length;
-          const win = subset.filter((l) => l.result === "勝ち").length;
-          const lose = subset.filter((l) => l.result === "負け").length;
-          const thirdParty = subset.filter((l) => l.result === "漁夫負け").length;
-          return { total, win, lose, thirdParty, winRate: calcRate(win, total) };
-        };
-
-        const overall = summarizeGroup(logs);
-        const offense = summarizeGroup(logs.filter((l) => l.situation === "攻め"));
-        const defense = summarizeGroup(logs.filter((l) => l.situation === "受け"));
-
-        const allLosses = logs.filter((l) => l.result !== "勝ち").length;
-        const causes = MASTER.cause.map((c) => {
-          const sub = logs.filter((l) => l.cause === c);
-          const total = sub.length;
-          const win = sub.filter((l) => l.result === "勝ち").length;
-          const lossCount = sub.filter((l) => l.result !== "勝ち").length;
-          return {
-            name: c,
-            total,
-            win,
-            lossCount,
-            winRate: calcRate(win, total),
-            lossShare: calcRate(lossCount, allLosses)
+        if (res.status === 'ok') {
+          const newVod = {
+            id: res.id,
+            dept: currentUser.dept,
+            unit: targetUnit,
+            title: finalTitle,
+            videoId: videoId,
+            createdBy: currentUser.displayName,
+            timestamps: []
           };
-        });
+          portalData.vods.unshift(newVod);
+          document.getElementById('vodTitleInput').value = '';
+          document.getElementById('vodUrlInput').value = '';
+          selectedVodId = newVod.id;
+          renderVodSelector();
+        }
+      } finally {
+        setSyncing(false);
+      }
+    }
 
-          const terrains = MASTER.terrain.map((t) => {
-          const sub = logs.filter((l) => l.terrain === t);
-          const total = sub.length;
-          const win = sub.filter((l) => l.result === "勝ち").length;
-          const lossCount = sub.filter((l) => l.result !== "勝ち").length;
-          const thirdParty = sub.filter((l) => l.result === "漁夫負け").length;
-          return {
-            name: t,
-            total,
-            win,
-            lossCount,
-            winRate: calcRate(win, total),
-            thirdPartyRate: calcRate(thirdParty, total)
-          };
-        });
-
-        const conditions = [
-          { label: "交戦時間：30秒以内", sub: logs.filter((l) => l.duration === "30秒以内") },
-          { label: "交戦時間：30秒超", sub: logs.filter((l) => l.duration === "30秒超") },
-          { label: "先手：味方が先手", sub: logs.filter((l) => l.initiative === "味方が先手") },
-          { label: "先手：敵が先手", sub: logs.filter((l) => l.initiative === "敵が先手") },
-          { label: "先手：五分", sub: logs.filter((l) => l.initiative === "五分") }
-        ].map((item) => {
-          const s = summarizeGroup(item.sub);
-          return { label: item.label, ...s };
-        });
-
-        return { overall, offense, defense, causes, terrains, conditions };
-      }, [filteredLogs]);
-
-      const getWinRateBadge = (rate, total) => {
-        if (total === 0) return "text-gray-400";
-        if (rate < 40) return "bg-red-50 text-red-700 font-bold border border-red-200";
-        if (rate >= 60) return "bg-emerald-50 text-emerald-700 font-bold border border-emerald-200";
-        return "text-gray-800 font-semibold";
-      };
-
-      const getLossShareBadge = (share, lossCount) => {
-        if (lossCount === 0) return "text-gray-400";
-        if (share >= 30) return "bg-red-50 text-red-700 font-bold border border-red-200";
-        return "text-gray-700 font-medium";
-      };
-
-      // ログイン
-      if (!currentUser) {
-        return (
-          <div className="min-h-screen bg-[#F2F2F2] flex flex-col items-center justify-center p-4">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="h-1.5 w-full bg-[#F97316]"></div>
-              <div className="p-8">
-                <div className="text-center mb-6">
-                  <div className="inline-flex items-baseline justify-center gap-0.5 mb-2">
-                    <span className="text-2xl font-black tracking-tight text-gray-900">ADD-FORM</span>
-                    <span className="text-lg font-extrabold text-gray-900">.esports</span>
-                  </div>
-                  <p className="text-xs font-bold tracking-wider text-gray-500 uppercase">
-                    APEX FIGHT ANALYTICS SYSTEM
-                  </p>
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-600 font-medium">
-                      あなたの『カタチ』に新しい <span className="text-[#F97316] font-black">＋</span> を。
-                    </p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                      ログイン ID
-                    </label>
-                    <input
-                      type="text"
-                      value={idInput}
-                      onChange={(e) => setIdInput(e.target.value)}
-                      placeholder="ID"
-                      className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:outline-none focus:bg-white focus:border-[#F97316] transition"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                      パスワード
-                    </label>
-                    <input
-                      type="password"
-                      value={passInput}
-                      onChange={(e) => setPassInput(e.target.value)}
-                      placeholder="Password"
-                      className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-300 text-gray-900 text-sm focus:outline-none focus:bg-white focus:border-[#F97316] transition"
-                      required
-                    />
-                  </div>
-
-                  {authError && (
-                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-                      IDまたはパスワードが正しくありません。
-                    </div>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={authLoading}
-                    className="w-full py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white font-bold text-sm tracking-wide transition flex items-center justify-center gap-2 shadow-sm"
-                  >
-                    <span>{authLoading ? "..." : "ログイン"}</span>
-                    <span className="text-[#F97316] font-black">＋</span>
-                  </button>
-                </form>
-
-                <p className="mt-6 text-center text-[11px] text-gray-400">
-                  ※ パスワードを忘れた場合は管理者へ連絡ください
-                </p>
-              </div>
-            </div>
-          </div>
-        );
+    function renderVodSelector() {
+      const select = document.getElementById('vodSelect');
+      const unitFilter = getActiveUnitFilter();
+      const isSupport = (currentUser.role === 'SUPPORT' || currentUser.role === 'ADMIN');
+      let vods = portalData.vods || [];
+      if (unitFilter !== 'ALL') {
+        vods = vods.filter(v => v.unit === unitFilter);
       }
 
-      // Dashbord
-      if (showReport) {
-        const keyLabels = {
-          situation: "状況", result: "結果", cause: "勝敗の主因",
-          duration: "交戦時間", terrain: "地形・距離", initiative: "先手"
-        };
-        const cond1Text = filter1Key ? `${keyLabels[filter1Key]}：${filter1Val || "すべて"}` : "指定なし";
-        const cond2Text = filter2Key ? `${keyLabels[filter2Key]}：${filter2Val || "すべて"}` : "指定なし";
-
-        const rTotal = filteredLogs.length;
-        const rWins = filteredLogs.filter(l => l.result === "勝ち").length;
-        const rLosses = filteredLogs.filter(l => l.result === "負け").length;
-        const rThird = filteredLogs.filter(l => l.result === "漁夫負け").length;
-        const rShort = filteredLogs.filter(l => l.duration === "30秒以内").length;
-        const rFirst = filteredLogs.filter(l => l.initiative === "味方が先手").length;
-
-        const rWinRate = rTotal > 0 ? ((rWins / rTotal) * 100).toFixed(1) : "0.0";
-        const rThirdRate = rTotal > 0 ? ((rThird / rTotal) * 100).toFixed(1) : "0.0";
-        const rShortRate = rTotal > 0 ? ((rShort / rTotal) * 100).toFixed(1) : "0.0";
-        const rFirstRate = rTotal > 0 ? ((rFirst / rTotal) * 100).toFixed(1) : "0.0";
-        const rShareOfAll = logs.length > 0 ? ((rTotal / logs.length) * 100).toFixed(1) : "0.0";
-
-        // 主因
-        const winCauseRanking = MASTER.cause.map(c => {
-          const count = filteredLogs.filter(l => l.cause === c && l.result === "勝ち").length;
-          const share = rWins > 0 ? ((count / rWins) * 100).toFixed(1) : "0.0";
-          return { name: c, count, share: Number(share) };
-        }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
-
-        // 敗因
-        const totalDefeats = rLosses + rThird;
-        const causeRanking = MASTER.cause.map(c => {
-          const count = filteredLogs.filter(l => l.cause === c && l.result !== "勝ち").length;
-          const share = totalDefeats > 0 ? ((count / totalDefeats) * 100).toFixed(1) : "0.0";
-          return { name: c, count, share: Number(share) };
-        }).filter(c => c.count > 0).sort((a, b) => b.count - a.count);
-
-        // 地形別 集計
-        const terrainBalanceStats = MASTER.terrain.map(t => {
-          const tLogs = filteredLogs.filter(l => l.terrain === t);
-          const tWins = tLogs.filter(l => l.result === "勝ち").length;
-          const tDefeats = tLogs.length - tWins;
-          const winRate = tLogs.length > 0 ? Number(((tWins / tLogs.length) * 100).toFixed(1)) : 0;
-          const lossRate = tLogs.length > 0 ? Number((100 - winRate).toFixed(1)) : 0;
-          return { name: t, total: tLogs.length, wins: tWins, defeats: tDefeats, winRate, lossRate };
-        }).filter(t => t.total > 0).sort((a, b) => b.winRate - a.winRate);
-
-        return (
-          <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
-            <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-              <div className="h-1 w-full bg-[#F97316]"></div>
-              <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-0.5 leading-none shrink-0">
-                    <span className="text-lg sm:text-xl font-black tracking-tight text-gray-900 whitespace-nowrap">ADD-FORM</span>
-                    <span className="text-[11px] sm:text-sm font-extrabold text-gray-900 mt-0.5 sm:mt-0">.esports</span>
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-bold text-gray-500">ANALYSIS REPORT</span>
-                </div>
-
-                <button
-                  onClick={() => setShowReport(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-bold bg-gray-900 hover:bg-gray-800 text-white transition"
-                >
-                  ← ダッシュボードに戻る
-                </button>
-              </div>
-            </header>
-
-            <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-              {/* ヘッダー */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                <div className="text-xs font-bold text-[#F97316] mb-1">条件別分析</div>
-                <h2 className="text-lg font-black text-gray-900 mb-3">REPORT</h2>
-                <div className="flex flex-wrap gap-2">
-                  <span className="px-3 py-1.5 rounded-lg bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800">
-                    第一条件：{cond1Text}
-                  </span>
-                  <span className="px-3 py-1.5 rounded-lg bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800">
-                    第二条件：{cond2Text}
-                  </span>
-                </div>
-              </div>
-
-              {/* 重要 */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-                  <div className="text-[11px] font-bold text-gray-500">該当ファイト数</div>
-                  <div className="text-2xl font-black text-gray-900 mt-1">{rTotal}<span className="text-xs font-bold text-gray-500 ml-1">件</span></div>
-                  <div className="text-[11px] font-bold text-gray-500 mt-1">全体の {rShareOfAll}%</div>
-                </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-                  <div className="text-[11px] font-bold text-gray-500">勝率</div>
-                  <div className={`text-2xl font-black mt-1 ${Number(rWinRate) >= 60 ? "text-emerald-600" : Number(rWinRate) < 40 ? "text-red-600" : "text-gray-900"}`}>
-                    {rWinRate}<span className="text-xs font-bold ml-0.5">%</span>
-                  </div>
-                  <div className="text-[11px] font-bold text-gray-500 mt-1">{rWins}勝 / {rLosses}敗 / 漁夫{rThird}</div>
-                </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-                  <div className="text-[11px] font-bold text-gray-500">漁夫負け率</div>
-                  <div className={`text-2xl font-black mt-1 ${Number(rThirdRate) >= 30 ? "text-red-600" : "text-gray-900"}`}>
-                    {rThirdRate}<span className="text-xs font-bold ml-0.5">%</span>
-                  </div>
-                  <div className="text-[11px] font-bold text-gray-500 mt-1">[30s以内]%：{rShortRate}%</div>
-                </div>
-                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-                  <div className="text-[11px] font-bold text-gray-500">先手取得率</div>
-                  <div className="text-2xl font-black text-gray-900 mt-1">{rFirstRate}<span className="text-xs font-bold ml-0.5">%</span></div>
-                  <div className="text-[11px] font-bold text-gray-500 mt-1">味方先手：{rFirst} / {rTotal}件</div>
-                </div>
-              </div>
-
-              {/* vs */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* 左 勝因 */}
-                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    この条件での勝因（Win）
-                  </h3>
-                  {winCauseRanking.length === 0 ? (
-                    <p className="text-xs text-gray-500">勝利データはありません。</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {winCauseRanking.map((item, idx) => (
-                        <div key={item.name} className="space-y-1">
-                          <div className="flex justify-between text-xs font-bold">
-                            <span>{idx + 1}. {item.name}</span>
-                            <span className={item.share >= 30 ? "text-emerald-600 font-black" : "text-gray-700"}>
-                              {item.share}% ({item.count}件)
-                            </span>
-                          </div>
-                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div className={`h-full ${item.share >= 30 ? "bg-emerald-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* 右 敗因 */}
-                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                  <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での敗因（Lose）
-                  </h3>
-                  {causeRanking.length === 0 ? (
-                    <p className="text-xs text-gray-500">敗北データはありません。</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {causeRanking.map((item, idx) => (
-                        <div key={item.name} className="space-y-1">
-                          <div className="flex justify-between text-xs font-bold">
-                            <span>{idx + 1}. {item.name}</span>
-                            <span className={item.share >= 30 ? "text-red-600 font-black" : "text-gray-700"}>
-                              {item.share}% ({item.count}件)
-                            </span>
-                          </div>
-                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div className={`h-full ${item.share >= 30 ? "bg-red-500" : "bg-gray-700"}`} style={{ width: `${item.share}%` }}></div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* 1枠 勝敗vs */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                    この条件での地形別 勝vs敗
-                  </h3>
-                  <div className="flex items-center gap-4 text-[11px] font-bold">
-                    <span className="flex items-center gap-1.5 text-emerald-700">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>
-                      Win
-                    </span>
-                    <span className="flex items-center gap-1.5 text-red-700">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span>
-                      Lose (+漁夫)
-                    </span>
-                  </div>
-                </div>
-
-                {terrainBalanceStats.length === 0 ? (
-                  <p className="text-xs text-gray-500">データがありません。</p>
-                ) : (
-                  <div className="space-y-4">
-                    {terrainBalanceStats.map((t) => (
-                      <div key={t.name} className="p-3.5 rounded-xl bg-[#F2F2F2] border border-gray-200/80 space-y-2">
-                        {/* 地形名・戦数・左右パーセント */}
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs sm:text-sm font-black text-gray-900">{t.name}</span>
-                            <span className="text-[11px] font-bold text-gray-500 bg-white px-2 py-0.5 rounded border border-gray-200">
-                              全 {t.total} 戦
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-3 text-xs font-black">
-                            <span className="text-emerald-600">
-                              勝率 {t.winRate}% <span className="text-[11px] font-bold text-gray-500">({t.wins}勝)</span>
-                            </span>
-                            <span className="text-gray-300">|</span>
-                            <span className="text-red-600">
-                              負け率 {t.lossRate}% <span className="text-[11px] font-bold text-gray-500">({t.defeats}敗)</span>
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* 緑 / 赤 */}
-                        <div className="w-full h-4 bg-gray-200 rounded-full overflow-hidden flex shadow-inner">
-                          {t.winRate > 0 && (
-                            <div
-                              className="bg-emerald-500 h-full flex items-center justify-start pl-2 text-[10px] font-black text-white transition-all duration-300"
-                              style={{ width: `${t.winRate}%` }}
-                            >
-                              {t.winRate >= 15 ? `${t.winRate}%` : ""}
-                            </div>
-                          )}
-                          {t.lossRate > 0 && (
-                            <div
-                              className="bg-red-500 h-full flex items-center justify-end pr-2 text-[10px] font-black text-white transition-all duration-300"
-                              style={{ width: `${t.lossRate}%` }}
-                            >
-                              {t.lossRate >= 15 ? `${t.lossRate}%` : ""}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* メモ */}
-              <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-                <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                  該当記録
-                </h3>
-                <div className="divide-y divide-gray-100">
-                  {filteredLogs.map((log, i) => (
-                    <div key={i} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-gray-500">{log.match}</span>
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                          log.result === "勝ち" ? "bg-emerald-100 text-emerald-800" :
-                          log.result === "漁夫負け" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
-                        }`}>
-                          {log.result}
-                        </span>
-                        <span className="font-bold text-gray-800">
-                          {log.terrain} / {log.cause}
-                        </span>
-                      </div>
-                      <span className="text-gray-600">
-                        {log.memo || "（メモなし）"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </main>
-          </div>
-        );
+      select.innerHTML = '';
+      if (vods.length === 0) {
+        select.innerHTML = '<option value="">登録された動画はありません</option>';
+        selectedVodId = null;
+        document.getElementById('playerPlaceholder').classList.remove('hidden');
+        document.getElementById('ytPlayerContainer').classList.add('hidden');
+        renderTimestamps();
+        return;
       }
 
-      return (
-        <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
-          
-          {/* トップ */}
-          <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
-            <div className="h-1 w-full bg-[#F97316]"></div>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-0.5 leading-none shrink-0">
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-gray-900 whitespace-nowrap">ADD-FORM</span>
-                  <span className="text-[11px] sm:text-sm font-extrabold text-gray-900 mt-0.5 sm:mt-0">.esports</span>
-                </div>
-                <span className="h-6 sm:h-4 w-[1px] bg-gray-300 shrink-0"></span>
-                <span className="text-[11px] sm:text-sm font-bold text-gray-600 leading-tight">
-                  APEX Fight-analytics Dashboard
-                </span>
-              </div>
+      vods.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = isSupport ? `[${v.unit}] ${v.title}` : v.title;
+        select.appendChild(opt);
+      });
 
-              <div className="flex items-center gap-2 sm:gap-3">
-                <button
-                  onClick={handleDownloadCSV}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 transition"
-                >
-                  CSV出力
-                </button>
+      if (!selectedVodId || !vods.some(v => v.id === selectedVodId)) {
+        selectedVodId = vods[0].id;
+      }
+      select.value = selectedVodId;
+      loadYouTubeVideo();
+      renderTimestamps();
+    }
 
-                <div className="h-4 w-px bg-gray-300 mx-0.5"></div>
+    function selectVod() {
+      selectedVodId = document.getElementById('vodSelect').value;
+      loadYouTubeVideo();
+      renderTimestamps();
+    }
 
-                <span className="text-xs font-bold text-gray-700">
-                  {currentUser.name}
-                </span>
+    async function deleteCurrentVod() {
+      if (!selectedVodId) return;
+      if (!confirm('この動画とタイムスタンプメモを削除しますか？')) return;
+      setSyncing(true);
+      try {
+        await callGas({ action: 'deleteVod', vodId: selectedVodId });
+        portalData.vods = portalData.vods.filter(v => v.id !== selectedVodId);
+        selectedVodId = null;
+        renderVodSelector();
+      } finally {
+        setSyncing(false);
+      }
+    }
 
-                <button
-                  onClick={handleLogout}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
-                >
-                  ログアウト
-                </button>
-              </div>
-            </div>
-          </header>
+    function loadYouTubeVideo() {
+      const vod = portalData.vods.find(v => v.id === selectedVodId);
+      if (!vod) return;
 
-          {/* メイン */}
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-            <div className="bg-white rounded-xl border border-gray-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-5 bg-[#F97316] rounded-sm"></span>
-                <p className="text-xs sm:text-sm font-bold text-gray-800">
-                  #ゲームの熱狂を、一生モノの『強さ』に変える。
-                </p>
-              </div>
-              <div className="text-xs font-bold text-gray-500">
-                Total Fights：<span className="text-gray-900 text-sm font-black">{stats.overall.total}</span> p
-              </div>
-            </div>
+      document.getElementById('playerPlaceholder').classList.add('hidden');
+      const container = document.getElementById('ytPlayerContainer');
+      container.classList.remove('hidden');
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Log ADD */}
-              <div className="lg:col-span-4">
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-20">
-                  <div className="bg-gray-900 px-5 py-3.5 flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                      <span className="text-[#F97316] font-black">＋</span>
-                      New Fight Log
-                    </h2>
-                    <span className="text-[11px] text-gray-400"></span>
-                  </div>
+      if (ytApiReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.loadVideoById(vod.videoId);
+      } else if (ytApiReady) {
+        container.innerHTML = '<div id="ytPlayerFrame"></div>';
+        ytPlayer = new YT.Player('ytPlayerFrame', {
+          width: '100%',
+          height: '100%',
+          videoId: vod.videoId,
+          playerVars: { rel: 0, modestbranding: 1 }
+        });
+      } else {
+        container.innerHTML = `<iframe style="width:100%; height:100%; border:none;" src="https://www.youtube.com/embed/${vod.videoId}?enablejsapi=1" allowfullscreen></iframe>`;
+      }
+    }
 
-                  <form onSubmit={handleAddLog} className="p-5 space-y-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">日付・試合</label>
-                      <input
-                        type="text"
-                        value={match}
-                        onChange={(e) => setMatch(e.target.value)}
-                        placeholder="例: 12/10 R1"
-                        className="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-[#F97316]"
-                      />
-                    </div>
+    function parseTimeToSeconds(timeStr) {
+      const parts = timeStr.split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return null;
+    }
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">状況</label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {MASTER.situation.map((item) => (
-                          <button
-                            type="button"
-                            key={item}
-                            onClick={() => setSituation(item)}
-                            className={"py-2 rounded-lg text-xs font-bold border transition " + (
-                              situation === item
-                                ? "bg-[#4c4c4c] text-white border-[#4c4c4c]"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            )}
-                          >
-                            {item}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+    function formatSecondsToTime(sec) {
+      sec = Math.floor(sec);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">結果</label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {MASTER.result.map((item) => {
-                          let activeStyle = "bg-gray-900 text-white border-gray-900";
-                          if (result === item && item === "勝ち") activeStyle = "bg-emerald-600 text-white border-emerald-600";
-                          if (result === item && item === "負け") activeStyle = "bg-red-600 text-white border-red-600";
-                          if (result === item && item === "漁夫負け") activeStyle = "bg-amber-500 text-white border-amber-500";
-                          return (
-                            <button
-                              type="button"
-                              key={item}
-                              onClick={() => setResult(item)}
-                              className={"py-2 rounded-lg text-xs font-bold border transition " + (
-                                result === item
-                                  ? activeStyle
-                                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                              )}
-                            >
-                              {item}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+    function grabCurrentTime() {
+      if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        document.getElementById('tsTimeInput').value = formatSecondsToTime(ytPlayer.getCurrentTime());
+      } else {
+        alert('動画を再生してから押してください');
+      }
+    }
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">勝敗の主因</label>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {MASTER.cause.map((item) => (
-                          <button
-                            type="button"
-                            key={item}
-                            onClick={() => setCause(item)}
-                            className={"px-2.5 py-2 rounded-lg text-xs font-bold border text-left transition " + (
-                              cause === item
-                                ? "bg-[#4c4c4c] text-white border-[#4c4c4c]"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            )}
-                          >
-                            {item}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+    async function addTimestamp() {
+      if (!selectedVodId) { alert('先にYouTube動画を追加してください'); return; }
+      const timeStr = document.getElementById('tsTimeInput').value.trim();
+      const comment = document.getElementById('tsCommentInput').value.trim();
+      const seconds = parseTimeToSeconds(timeStr);
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">交戦時間</label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {MASTER.duration.map((item) => (
-                          <button
-                            type="button"
-                            key={item}
-                            onClick={() => setDuration(item)}
-                            className={"py-2 rounded-lg text-xs font-bold border transition " + (
-                              duration === item
-                                ? "bg-[#4c4c4c] text-white border-[#4c4c4c]"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            )}
-                          >
-                            {item}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+      if (seconds === null) { alert('時間は「12:34」または「1:05:20」の形式で入力してください'); return; }
+      if (!comment) { alert('コメントを入力してください'); return; }
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">地形・距離</label>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {MASTER.terrain.map((item) => (
-                          <button
-                            type="button"
-                            key={item}
-                            onClick={() => setTerrain(item)}
-                            className={"px-2.5 py-2 rounded-lg text-xs font-bold border text-left transition " + (
-                              terrain === item
-                                ? "bg-[#4c4c4c] text-white border-[#4c4c4c]"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            )}
-                          >
-                            {item}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+      const formattedTime = formatSecondsToTime(seconds);
+      setSyncing(true);
+      try {
+        const res = await callGas({
+          action: 'addTimestamp',
+          vodId: selectedVodId,
+          timeStr: formattedTime,
+          seconds: seconds,
+          comment: comment,
+          author: currentUser.displayName
+        });
+        if (res.status === 'ok') {
+          const vod = portalData.vods.find(v => v.id === selectedVodId);
+          vod.timestamps.push({
+            id: res.id,
+            timeStr: formattedTime,
+            seconds: seconds,
+            comment: comment,
+            author: currentUser.displayName
+          });
+          vod.timestamps.sort((a, b) => a.seconds - b.seconds);
+          document.getElementById('tsTimeInput').value = '';
+          document.getElementById('tsCommentInput').value = '';
+          renderTimestamps();
+        }
+      } finally {
+        setSyncing(false);
+      }
+    }
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">先手（起点）</label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {MASTER.initiative.map((item) => (
-                          <button
-                            type="button"
-                            key={item}
-                            onClick={() => setInitiative(item)}
-                            className={"py-2 rounded-lg text-xs font-bold border transition " + (
-                              initiative === item
-                                ? "bg-[#4c4c4c] text-white border-[#4c4c4c]"
-                                : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-                            )}
-                          >
-                            {item}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+    function seekToTimestamp(seconds) {
+      if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(seconds, true);
+        ytPlayer.playVideo();
+      } else {
+        const vod = portalData.vods.find(v => v.id === selectedVodId);
+        const container = document.getElementById('ytPlayerContainer');
+        container.innerHTML = `<iframe style="width:100%; height:100%; border:none;" src="https://www.youtube.com/embed/${vod.videoId}?start=${seconds}&autoplay=1" allowfullscreen></iframe>`;
+      }
+    }
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1">メモ（振り返り補足）</label>
-                      <input
-                        type="text"
-                        value={memo}
-                        onChange={(e) => setMemo(e.target.value)}
-                        placeholder="例: カバー遅れ、ウルト合わせなど"
-                        className="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 focus:outline-none focus:bg-white focus:border-[#F97316]"
-                      />
-                    </div>
+    async function deleteTimestamp(tsId) {
+      setSyncing(true);
+      try {
+        await callGas({ action: 'deleteTimestamp', tsId });
+        const vod = portalData.vods.find(v => v.id === selectedVodId);
+        vod.timestamps = vod.timestamps.filter(t => t.id !== tsId);
+        renderTimestamps();
+      } finally {
+        setSyncing(false);
+      }
+    }
 
-                    <button
-                      type="submit"
-                      className="w-full py-3 rounded-lg bg-[#F97316] hover:bg-orange-600 text-white font-black text-sm tracking-wide shadow-sm transition flex items-center justify-center gap-1.5"
-                    >
-                      <span>＋ ADD</span>
-                    </button>
-                  </form>
-                </div>
-              </div>
+    function renderTimestamps() {
+      const listEl = document.getElementById('timestampList');
+      const vod = portalData.vods.find(v => v.id === selectedVodId);
 
-              {/* 自動集計 */}
-              {/* 右 */}
-              <div className="lg:col-span-8 space-y-6">
-                <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-black text-gray-900 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      FILTER
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs font-bold text-gray-600">
-                        該当件数: <span className="text-[#F97316] font-black">{filteredLogs.length}</span> / {logs.length} 件
-                      </span>
-                       {(filter1Key || filter2Key) && (
-                        <button
-                          onClick={() => { setFilter1Key(""); setFilter1Val(""); setFilter2Key(""); setFilter2Val(""); }}
-                          className="px-2.5 py-1 rounded text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
-                        >
-                          リセット
-                        </button>
-                      )}
-                      <button
-                        onClick={() => setShowReport(true)}
-                        className="px-3.5 py-1 rounded text-[11px] font-bold bg-[#F97316] hover:bg-orange-600 text-white shadow-sm transition"
-                      >
-                        REPORT
-                      </button>
-                    </div>
-                  </div>
-
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* 第一条件 */}
-                    <div className="p-2.5 rounded-lg bg-[#F2F2F2] border border-gray-200 space-y-2">
-                      <div className="text-[11px] font-bold text-gray-600">第一条件</div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <select
-                          value={filter1Key}
-                          onChange={(e) => { setFilter1Key(e.target.value); setFilter1Val(""); }}
-                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800"
-                        >
-                          <option value="">Category</option>
-                          <option value="situation">状況（攻/受）</option>
-                          <option value="result">結果</option>
-                          <option value="cause">勝敗の主因</option>
-                          <option value="duration">交戦時間</option>
-                          <option value="terrain">地形・距離</option>
-                          <option value="initiative">先手</option>
-                        </select>
-                        <select
-                          value={filter1Val}
-                          onChange={(e) => setFilter1Val(e.target.value)}
-                          disabled={!filter1Key}
-                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800 disabled:opacity-50"
-                        >
-                          <option value="">すべて</option>
-                          {filter1Key && MASTER[filter1Key].map((opt) => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* 第二条件 */}
-                    <div className="p-2.5 rounded-lg bg-[#F2F2F2] border border-gray-200 space-y-2">
-                      <div className="text-[11px] font-bold text-gray-600">第二条件</div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <select
-                          value={filter2Key}
-                          onChange={(e) => { setFilter2Key(e.target.value); setFilter2Val(""); }}
-                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800"
-                        >
-                          <option value="">Category</option>
-                          <option value="situation">状況（攻/受）</option>
-                          <option value="result">結果</option>
-                          <option value="cause">勝敗の主因</option>
-                          <option value="duration">交戦時間</option>
-                          <option value="terrain">地形・距離</option>
-                          <option value="initiative">先手</option>
-                        </select>
-                        <select
-                          value={filter2Val}
-                          onChange={(e) => setFilter2Val(e.target.value)}
-                          disabled={!filter2Key}
-                          className="px-2.5 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-800 disabled:opacity-50"
-                        >
-                          <option value="">すべて</option>
-                          {filter2Key && MASTER[filter2Key].map((opt) => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 1. 全体 */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
-                    <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      1. 全体戦績 
-                    </h3>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm text-left">
-                      <thead className="bg-gray-900 text-white text-xs">
-                        <tr>
-                          <th className="px-4 py-2.5 font-bold">Category</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Lose</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
-                          <th className="px-4 py-2.5 font-bold text-right">3rd Party</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
-                        {[
-                          { label: "全体合計", data: stats.overall, bold: true },
-                          { label: "攻め", data: stats.offense, bold: false },
-                          { label: "受け", data: stats.defense, bold: false }
-                        ].map((row) => (
-                          <tr key={row.label} className={row.bold ? "bg-gray-50 font-bold" : "hover:bg-gray-50"}>
-                            <td className="px-4 py-3 text-gray-900">{row.label}</td>
-                            <td className="px-4 py-3 text-right">{row.data.total}</td>
-                            <td className="px-4 py-3 text-right text-emerald-700 font-semibold">{row.data.win}</td>
-                            <td className="px-4 py-3 text-right text-red-700 font-semibold">{row.data.lose}</td>
-                            <td className="px-4 py-3 text-right">
-                              <span className={"px-2 py-0.5 rounded text-xs " + getWinRateBadge(row.data.winRate, row.data.total)}>
-                                {row.data.winRate.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-right text-amber-700 font-semibold">{row.data.thirdParty}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* 2. 主因 */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
-                    <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      2. 勝敗の主因
-                    </h3>
-                    <span className="text-[11px] text-gray-500 font-medium"> </span>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm text-left">
-                      <thead className="bg-gray-900 text-white text-xs">
-                        <tr>
-                          <th className="px-4 py-2.5 font-bold">Category</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Lose</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Lose %</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
-                        {stats.causes.map((c) => (
-                          <tr key={c.name} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-bold text-gray-900">{c.name}</td>
-                            <td className="px-4 py-3 text-right">{c.total}</td>
-                            <td className="px-4 py-3 text-right">{c.win}</td>
-                            <td className="px-4 py-3 text-right font-semibold">{c.lossCount}</td>
-                            <td className="px-4 py-3 text-right">
-                              <span className={"px-2 py-0.5 rounded text-xs " + getWinRateBadge(c.winRate, c.total)}>
-                                {c.winRate.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-right">
-                              <span className={"px-2 py-0.5 rounded text-xs " + getLossShareBadge(c.lossShare, c.lossCount)}>
-                                {c.lossShare.toFixed(1)}%
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* 3. 地形・距離別 */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-gray-200">
-                    <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      3. 地形・距離別
-                    </h3>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm text-left">
-                      <thead className="bg-gray-900 text-white text-xs">
-                        <tr>
-                          <th className="px-4 py-2.5 font-bold">Category</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Lose</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
-                          <th className="px-4 py-2.5 font-bold text-right">3rd Party %</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
-                        {stats.terrains.map((t) => (
-                          <tr key={t.name} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-bold text-gray-900">{t.name}</td>
-                            <td className="px-4 py-3 text-right">{t.total}</td>
-                            <td className="px-4 py-3 text-right">{t.win}</td>
-                            <td className="px-4 py-3 text-right">{t.lossCount}</td>
-                            <td className="px-4 py-3 text-right">
-                              <span className={"px-2 py-0.5 rounded text-xs " + getWinRateBadge(t.winRate, t.total)}>
-                                {t.winRate.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-right text-gray-700">
-                              {t.thirdPartyRate.toFixed(1)}%
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* 4. 交戦時間 */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-gray-200">
-                    <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                      4. 交戦時間 ＆ 先手有利別
-                    </h3>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs sm:text-sm text-left">
-                      <thead className="bg-gray-900 text-white text-xs">
-                        <tr>
-                          <th className="px-4 py-2.5 font-bold">Category</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Total</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Lose</th>
-                          <th className="px-4 py-2.5 font-bold text-right">Win %</th>
-                          <th className="px-4 py-2.5 font-bold text-right">3rd Party</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
-                        {stats.conditions.map((cond) => (
-                          <tr key={cond.label} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 font-bold text-gray-900">{cond.label}</td>
-                            <td className="px-4 py-3 text-right">{cond.total}</td>
-                            <td className="px-4 py-3 text-right">{cond.win}</td>
-                            <td className="px-4 py-3 text-right">{cond.lose}</td>
-                            <td className="px-4 py-3 text-right">
-                              <span className={"px-2 py-0.5 rounded text-xs " + getWinRateBadge(cond.winRate, cond.total)}>
-                                {cond.winRate.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-right">{cond.thirdParty}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-              {/* Log */}
-              {(() => {
-                const totalPages = Math.max(1, Math.ceil(logs.length / logPerPage));
-                const safePage = Math.min(logPage, totalPages);
-                const startIndex = (safePage - 1) * logPerPage;
-                const paginatedLogs = logs.slice(startIndex, startIndex + logPerPage);
-
-                return (
-                  <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="text-sm font-black text-gray-900 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#F97316]"></span>
-                        Recent Fight Logs（最新順）
-                      </h2>
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600">
-                          <span>表示件数:</span>
-                          <select
-                            value={logPerPage}
-                            onChange={(e) => { setLogPerPage(Number(e.target.value)); setLogPage(1); }}
-                            className="px-2 py-1 rounded bg-[#F2F2F2] border border-gray-300 text-xs font-bold text-gray-800"
-                          >
-                            <option value={10}>10件</option>
-                            <option value={20}>20件</option>
-                            <option value={50}>50件</option>
-                            <option value={9999}>全件</option>
-                          </select>
-                        </div>
-                        <span className="text-xs font-bold text-gray-500">
-                          {logs.length === 0 ? "0件" : `${startIndex + 1}〜${Math.min(startIndex + logPerPage, logs.length)}件 / 全${logs.length}件`}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-gray-900 text-white text-[11px] uppercase tracking-wider">
-                            <th className="py-2.5 px-4 font-bold">日付・試合</th>
-                            <th className="py-2.5 px-4 font-bold">状況</th>
-                            <th className="py-2.5 px-4 font-bold">結果</th>
-                            <th className="py-2.5 px-4 font-bold">勝敗の主因</th>
-                            <th className="py-2.5 px-4 font-bold">時間</th>
-                            <th className="py-2.5 px-4 font-bold">地形・距離</th>
-                            <th className="py-2.5 px-4 font-bold">先手</th>
-                            <th className="py-2.5 px-4 font-bold">メモ</th>
-                            <th className="py-2.5 px-4 font-bold text-right">操作</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 text-xs">
-                          {paginatedLogs.map((log, idx) => {
-                            const realIndex = startIndex + idx;
-                            return (
-                              <tr key={realIndex} className="hover:bg-gray-50 transition">
-                                <td className="py-2.5 px-4 font-bold text-gray-800 whitespace-nowrap">{log.match}</td>
-                                <td className="py-2.5 px-4 font-bold text-gray-700 whitespace-nowrap">{log.situation}</td>
-                                <td className="py-2.5 px-4 whitespace-nowrap">
-                                  <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                                    log.result === "勝ち" ? "bg-emerald-100 text-emerald-800" :
-                                    log.result === "漁夫負け" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
-                                  }`}>
-                                    {log.result}
-                                  </span>
-                                </td>
-                                <td className="py-2.5 px-4 font-bold text-gray-800 whitespace-nowrap">{log.cause}</td>
-                                <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">{log.duration}</td>
-                                <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">{log.terrain}</td>
-                                <td className="py-2.5 px-4 text-gray-600 whitespace-nowrap">{log.initiative}</td>
-                                <td className="py-2.5 px-4 text-gray-600 max-w-xs truncate">{log.memo || "-"}</td>
-                                <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                                  <button
-                                    onClick={() => handleDeleteLog(realIndex)}
-                                    className="text-gray-400 hover:text-red-600 font-bold text-[11px] transition"
-                                  >
-                                    削除
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* Page*/}
-                    {totalPages > 1 && (
-                      <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-                        <button
-                          onClick={() => setLogPage(p => Math.max(1, p - 1))}
-                          disabled={safePage === 1}
-                          className="px-3 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40 transition"
-                        >
-                          ← 前へ
-                        </button>
-                        <span className="text-xs font-bold text-gray-600">
-                          {safePage} / {totalPages} ページ
-                        </span>
-                        <button
-                          onClick={() => setLogPage(p => Math.min(totalPages, p + 1))}
-                          disabled={safePage === totalPages}
-                          className="px-3 py-1.5 rounded bg-white border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-40 transition"
-                        >
-                          次へ →
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-            </main>
-          </div>
-        );
+      if (!vod || vod.timestamps.length === 0) {
+        listEl.innerHTML = '<p style="font-size:12px; color:#94A3B8; text-align:center; padding:24px 0;">タイムスタンプはまだありません。<br>再生中の気になるシーンを記録しましょう。</p>';
+        return;
       }
 
-      const root = ReactDOM.createRoot(document.getElementById("root"));
-      root.render(<App />);
+      listEl.innerHTML = vod.timestamps.map(ts => `
+        <div class="ts-item">
+          <button class="ts-time-btn" onclick="seekToTimestamp(${ts.seconds})">▶ ${ts.timeStr}</button>
+          <div class="ts-comment">
+            ${escapeHtml(ts.comment)}
+            ${ts.author ? `<div style="font-size:11px; color:#64748B; margin-top:2px;">by ${escapeHtml(ts.author)}</div>` : ''}
+          </div>
+          <button class="btn-del-text" onclick="deleteTimestamp('${ts.id}')">削除</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, match => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[match]));
+    }
   </script>
 </body>
 </html>
