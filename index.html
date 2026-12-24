@@ -31,7 +31,7 @@
     const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
     const VOD_STORAGE_KEY = "addform_apex_vods_v1";
 
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzIQUnR1IwzW6aqHW44GSacQQXw2hadXYIuMP-cI3_aeVejtGccdqRjxowbt8eQwehq/exec";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwouJ0M3xrfLwk9rbim3t9YI9sYBKtlH4rZqHkMVQUSyy5kKWACSYTEdJ3-9akElAaO/exec";
     const AUTH_GAS_URL = "https://script.google.com/macros/s/AKfycbw5wpHD8Jy9GTc02QqSjH5mlOh5hcc4P21DAM_-ouWDPGsTs3fVp1ca0vmRnEASugtuLQ/exec";
 
     const MASTER = {
@@ -85,8 +85,8 @@
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function VodReviewTab({ currentUser }) {
-      const [vods, setVods] = useState(() => {
+function VodReviewTab({ currentUser, gasUrl, externalVods, onVodsChange }) {
+const [vods, setVods] = useState(() => {
         try {
           const saved = localStorage.getItem(VOD_STORAGE_KEY);
           return saved ? JSON.parse(saved) : [];
@@ -103,6 +103,18 @@
           return "";
         }
       });
+
+      useEffect(() => {
+        if (Array.isArray(externalVods) && externalVods.length > 0) {
+          setVods(externalVods);
+          setSelectedVodId((prev) => prev || externalVods[0].id);
+        }
+      }, [externalVods]);
+
+      const syncVodsState = (next) => {
+        setVods(next);
+        if (typeof onVodsChange === "function") onVodsChange(next);
+      };
 
       const [vodTitle, setVodTitle] = useState("");
       const [vodUrl, setVodUrl] = useState("");
@@ -182,19 +194,46 @@
           createdBy: currentUser?.name || "Member",
           timestamps: []
         };
-        setVods((prev) => [newVod, ...prev]);
+const nextVods = [newVod, ...vods];
+        syncVodsState(nextVods);
         setSelectedVodId(newVod.id);
         setSeekSeconds(0);
         setVodTitle("");
         setVodUrl("");
+
+        if (gasUrl) {
+          fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({
+              action: "addVod",
+              id: newVod.id,
+              title: newVod.title,
+              videoId: newVod.videoId,
+              createdBy: newVod.createdBy,
+              dept: "APEX"
+            })
+          }).catch(console.error);
+        }
       };
 
       const handleDeleteVod = () => {
         if (!currentVod) return;
         if (!window.confirm(`「${currentVod.title}」とタイムスタンプを削除しますか？`)) return;
-        const next = vods.filter((v) => v.id !== currentVod.id);
-        setVods(next);
+const targetId = currentVod.id;
+        const next = vods.filter((v) => v.id !== targetId);
+        syncVodsState(next);
         setSelectedVodId(next[0]?.id || "");
+
+        if (gasUrl) {
+          fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "deleteVod", vodId: targetId })
+          }).catch(console.error);
+        }
       };
 
       const handleGrabCurrentTime = () => {
@@ -230,15 +269,31 @@
           author: currentUser?.name || "Member"
         };
 
-        setVods((prev) =>
-          prev.map((v) => {
-            if (v.id !== currentVod.id) return v;
-            const merged = [...(v.timestamps || []), newTs].sort((a, b) => a.seconds - b.seconds);
-            return { ...v, timestamps: merged };
-          })
-        );
+const nextVods = vods.map((v) => {
+          if (v.id !== currentVod.id) return v;
+          const merged = [...(v.timestamps || []), newTs].sort((a, b) => a.seconds - b.seconds);
+          return { ...v, timestamps: merged };
+        });
+        syncVodsState(nextVods);
         setTsTime("");
         setTsComment("");
+
+        if (gasUrl) {
+          fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({
+              action: "addTimestamp",
+              id: newTs.id,
+              vodId: currentVod.id,
+              timeStr: newTs.timeStr,
+              seconds: newTs.seconds,
+              comment: newTs.comment,
+              author: newTs.author
+            })
+          }).catch(console.error);
+        }
       };
 
       const handleSeek = (seconds) => {
@@ -254,12 +309,20 @@
       const handleDeleteTimestamp = (tsId) => {
         if (!currentVod) return;
         if (!window.confirm("このタイムスタンプを削除しますか？")) return;
-        setVods((prev) =>
-          prev.map((v) => {
-            if (v.id !== currentVod.id) return v;
-            return { ...v, timestamps: (v.timestamps || []).filter((t) => t.id !== tsId) };
-          })
-        );
+const nextVods = vods.map((v) => {
+          if (v.id !== currentVod.id) return v;
+          return { ...v, timestamps: (v.timestamps || []).filter((t) => t.id !== tsId) };
+        });
+        syncVodsState(nextVods);
+
+        if (gasUrl) {
+          fetch(gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "deleteTimestamp", tsId })
+          }).catch(console.error);
+        }
       };
 
       return (
@@ -540,9 +603,17 @@
         return DEFAULT_GAS_URL || localStorage.getItem("addform_gas_url") || "";
       });
 
-      const [logs, setLogs] = useState(() => {
+const [logs, setLogs] = useState(() => {
         const local = localStorage.getItem("addform_apex_logs_local");
         return local ? JSON.parse(local) : SAMPLE_LOGS;
+      });
+      const [vods, setVods] = useState(() => {
+        try {
+          const saved = localStorage.getItem(VOD_STORAGE_KEY);
+          return saved ? JSON.parse(saved) : [];
+        } catch {
+          return [];
+        }
       });
       const [loading, setLoading] = useState(false);
 
@@ -569,9 +640,15 @@
         try {
           const res = await fetch(targetUrl);
           const data = await res.json();
-          if (data.status === "ok" && Array.isArray(data.logs)) {
-            setLogs(data.logs);
-            localStorage.setItem("addform_apex_logs_local", JSON.stringify(data.logs));
+if (data.status === "ok") {
+            if (Array.isArray(data.logs)) {
+              setLogs(data.logs);
+              localStorage.setItem("addform_apex_logs_local", JSON.stringify(data.logs));
+            }
+            if (Array.isArray(data.vods)) {
+              setVods(data.vods);
+              localStorage.setItem(VOD_STORAGE_KEY, JSON.stringify(data.vods));
+            }
           }
         } catch (err) {
           console.error(err);
@@ -633,8 +710,9 @@
         }
       };
 
-      const handleDeleteLog = async (index) => {
+const handleDeleteLog = async (index) => {
         if (!window.confirm("このファイト記録を削除しますか？")) return;
+        const target = logs[index];
         const updated = logs.filter((_, i) => i !== index);
         setLogs(updated);
         localStorage.setItem("addform_apex_logs_local", JSON.stringify(updated));
@@ -645,7 +723,11 @@
               method: "POST",
               mode: "no-cors",
               headers: { "Content-Type": "text/plain" },
-              body: JSON.stringify({ action: "delete", index })
+              body: JSON.stringify({
+                action: "delete",
+                rowNumber: target && target.rowNumber ? target.rowNumber : undefined,
+                index
+              })
             });
             setTimeout(() => fetchLogs(gasUrl), 1200);
           } catch (err) {
@@ -1168,7 +1250,15 @@
           {/* メイン */}
           <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
             {activeTab === "vod" ? (
-              <VodReviewTab currentUser={currentUser} />
+<VodReviewTab
+                currentUser={currentUser}
+                gasUrl={gasUrl}
+                externalVods={vods}
+                onVodsChange={(next) => {
+                  setVods(next);
+                  localStorage.setItem(VOD_STORAGE_KEY, JSON.stringify(next));
+                }}
+              />
             ) : (
               <>
                 <div className="bg-white rounded-xl border border-gray-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
