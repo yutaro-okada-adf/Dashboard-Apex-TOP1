@@ -76,13 +76,30 @@ const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwouJ0M3xrfLwk9
       return parts[0] * 3600 + parts[1] * 60 + parts[2];
     }
 
-    function formatSecondsToTime(sec) {
+function formatSecondsToTime(sec) {
       const total = Math.max(0, Math.floor(Number(sec) || 0));
       const h = Math.floor(total / 3600);
       const m = Math.floor((total % 3600) / 60);
       const s = total % 60;
       if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function normalizeTimestampLabel(timeStr, seconds) {
+      const raw = String(timeStr || "").trim();
+      const match = raw.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+      if (match && !raw.includes("GMT")) {
+        return raw;
+      }
+      const dateMatch = raw.match(/(\d{1,2}):(\d{2}):(\d{2})/);
+      if (dateMatch) {
+        const h = Number(dateMatch[1]);
+        const m = Number(dateMatch[2]);
+        const s = Number(dateMatch[3]);
+        if (h === 0) return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      return formatSecondsToTime(seconds);
     }
 
 function VodReviewTab({ currentUser, gasUrl, externalVods, onVodsChange }) {
@@ -334,8 +351,13 @@ const nextVods = vods.map((v) => {
                 #ゲームの熱狂を、一生モノの『強さ』に変える。
               </p>
             </div>
-            <div className="text-xs font-bold text-gray-500">
-              Saved VODs：<span className="text-gray-900 text-sm font-black">{vods.length}</span> 本
+<div className="flex items-center gap-4 text-xs font-bold text-gray-500">
+              <div>
+                Saved VODs：<span className="text-gray-900 text-sm font-black">{vods.length}</span> 本
+              </div>
+              <div>
+                Comments：<span className="text-gray-900 text-sm font-black">{(currentVod?.timestamps || []).length}</span> 件
+              </div>
             </div>
           </div>
 
@@ -475,12 +497,12 @@ const nextVods = vods.map((v) => {
                         key={ts.id}
                         className="p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-start justify-between gap-2.5"
                       >
-                        <button
+<button
                           type="button"
-                          onClick={() => handleSeek(ts.seconds)}
-                          className="px-2.5 py-1 rounded-lg bg-gray-900 hover:bg-[#F97316] text-white font-mono text-xs font-bold shrink-0 transition"
+                          onClick={() => handleSeek(Number(ts.seconds) || 0)}
+                          className="px-2.5 py-1 rounded-lg bg-gray-900 hover:bg-[#F97316] text-white font-mono text-xs font-bold shrink-0 whitespace-nowrap transition"
                         >
-                          ▶ {ts.timeStr}
+                          ▶ {normalizeTimestampLabel(ts.timeStr, ts.seconds)}
                         </button>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-gray-800 break-words leading-relaxed">
