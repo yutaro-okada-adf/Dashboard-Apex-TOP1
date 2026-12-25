@@ -406,7 +406,8 @@ const nextVods = vods.map((v) => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* 左：VOD追加・動画選択・プレイヤー */}
+
+        
             <div className="lg:col-span-7 space-y-5">
               <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                 <div className="bg-gray-900 px-5 py-3 flex items-center justify-between">
@@ -488,9 +489,9 @@ const nextVods = vods.map((v) => {
               </div>
             </div>
 
-{/* 右：タイムスタンプ追加（上）＆ 一覧（下） */}
+
             <div className="lg:col-span-5 space-y-5 flex flex-col">
-              {/* 上：追加フォーム（New VOD Logと同デザイン） */}
+
               <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                 <div className="bg-gray-900 px-5 py-3 flex items-center justify-between">
                   <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -533,7 +534,6 @@ const nextVods = vods.map((v) => {
                 </form>
               </div>
 
-              {/* 下：タイムスタンプ一覧 */}
               <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm flex-1 flex flex-col">
                 <h3 className="text-sm font-black text-gray-900 mb-3 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#F97316] shrink-0"></span>
@@ -1352,7 +1352,7 @@ const handleDeleteLog = async (index) => {
 
       return (
         <div className="min-h-screen bg-[#F2F2F2] text-gray-900 pb-12">
-          {/* トップヘッダー + ブラウザ風タブ */}
+
           <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
             <div className="h-1 w-full bg-[#F97316]"></div>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-2.5 pb-0 flex flex-wrap items-end justify-between gap-3">
@@ -1368,7 +1368,6 @@ const handleDeleteLog = async (index) => {
                   </span>
                 </div>
 
-                {/* ブラウザタブ風 切り替え（緑○部分） */}
                 <nav className="flex items-end gap-1" aria-label="Dashboard Tabs">
                   <button
                     type="button"
@@ -1432,7 +1431,6 @@ const handleDeleteLog = async (index) => {
             </div>
           </header>
 
-          {/* メイン */}
           <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
             {activeTab === "vod" ? (
 <VodReviewTab
@@ -1459,7 +1457,7 @@ const handleDeleteLog = async (index) => {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Log ADD */}
+
                   <div className="lg:col-span-4">
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-20">
                       <div className="bg-gray-900 px-5 py-3.5 flex items-center justify-between">
@@ -1629,7 +1627,6 @@ const handleDeleteLog = async (index) => {
                     </div>
                   </div>
 
-                  {/* 右：フィルター・自動集計 */}
                   <div className="lg:col-span-8 space-y-6">
                     <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1723,7 +1720,6 @@ const handleDeleteLog = async (index) => {
                       </div>
                     </div>
 
-                    {/* 1. 全体 */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                       <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                         <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1767,7 +1763,6 @@ const handleDeleteLog = async (index) => {
                       </div>
                     </div>
 
-                    {/* 2. 主因 */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                       <div className="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
                         <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1811,7 +1806,6 @@ const handleDeleteLog = async (index) => {
                       </div>
                     </div>
 
-                    {/* 3. 地形・距離別 */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                       <div className="px-5 py-3.5 border-b border-gray-200">
                         <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1853,7 +1847,6 @@ const handleDeleteLog = async (index) => {
                       </div>
                     </div>
 
-                    {/* 4. 交戦時間 */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                       <div className="px-5 py-3.5 border-b border-gray-200">
                         <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
@@ -1895,7 +1888,6 @@ const handleDeleteLog = async (index) => {
                   </div>
                 </div>
 
-                {/* Log */}
                 {(() => {
                   const totalPages = Math.max(1, Math.ceil(logs.length / logPerPage));
                   const safePage = Math.min(logPage, totalPages);
