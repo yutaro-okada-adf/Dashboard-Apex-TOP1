@@ -281,7 +281,7 @@ const nextVods = [newVod, ...vods];
 
       const handleDeleteVod = () => {
         if (!currentVod) return;
-        if (!window.confirm(`「${currentVod.title}」とタイムスタンプを削除しますか？`)) return;
+        if (!window.confirm(`「${currentVod.title}」とCommentを削除しますか？`)) return;
 const targetId = currentVod.id;
         const next = vods.filter((v) => v.id !== targetId);
         syncVodsState(next);
@@ -369,7 +369,7 @@ const nextVods = vods.map((v) => {
 
       const handleDeleteTimestamp = (tsId) => {
         if (!currentVod) return;
-        if (!window.confirm("このタイムスタンプを削除しますか？")) return;
+        if (!window.confirm("このCommentを削除しますか？")) return;
 const nextVods = vods.map((v) => {
           if (v.id !== currentVod.id) return v;
           return { ...v, timestamps: (v.timestamps || []).filter((t) => t.id !== tsId) };
@@ -896,7 +896,7 @@ if (data.status === "ok") {
       };
 
 const handleDeleteLog = async (index) => {
-        if (!window.confirm("このファイト記録を削除しますか？")) return;
+        if (!window.confirm("このLogを削除しますか？")) return;
         const target = logs[index];
         const updated = logs.filter((_, i) => i !== index);
         setLogs(updated);
